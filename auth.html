@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>На созвоне — Вход / Регистрация</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── AUTH TABS via :target ── */
+
+#login-panel  { display: block }
+#register-panel { display: none }
+#dashboard-panel { display: none }
+#new-topic-panel { display: none }
+#new-post-panel  { display: none }
+
+#login-panel:target    { display: block }
+#register-panel:target { display: block }
+#dashboard-panel:target{ display: block }
+#new-topic-panel:target{ display: block }
+#new-post-panel:target { display: block }
+
+body:has(#register-panel:target) #login-panel { display: none }
+body:has(#register-panel:target) #register-panel { display: block }
+body:has(#register-panel:target) #dashboard-panel { display: none }
+
+body:has(#login-panel:target) #login-panel { display: block }
+body:has(#login-panel:target) #register-panel { display: none }
+body:has(#login-panel:target) #dashboard-panel { display: none }
+
+body:has(#dashboard-panel:target) #login-panel { display: none }
+body:has(#dashboard-panel:target) #register-panel { display: none }
+body:has(#dashboard-panel:target) #dashboard-panel { display: block }
+
+body:has(#new-topic-panel:target) #login-panel { display: none }
+body:has(#new-topic-panel:target) #register-panel { display: none }
+body:has(#new-topic-panel:target) #dashboard-panel { display: none }
+body:has(#new-topic-panel:target) #new-topic-panel { display: block }
+
+body:has(#new-post-panel:target) #login-panel { display: none }
+body:has(#new-post-panel:target) #register-panel { display: none }
+body:has(#new-post-panel:target) #dashboard-panel { display: none }
+body:has(#new-post-panel:target) #new-post-panel { display: block }
+
+/* ── AUTH LAYOUT ── */
+.auth-wrap {
+  min-height: calc(100vh - 62px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 3rem 1.5rem 4rem;
+  gap: 2.5rem;
+}
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2.5rem;
+  position: relative;
+}
+.auth-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(90deg, var(--gold), var(--blue));
+}
+.auth-title {
+  font-family: 'Cinzel', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: .4rem;
+  letter-spacing: 1px;
+}
+.auth-sub {
+  color: var(--dim);
+  font-size: .9rem;
+  margin-bottom: 2rem;
+}
+.auth-tab-row {
+  display: flex;
+  gap: .5rem;
+  margin-bottom: 2rem;
+}
+.auth-tab {
+  flex: 1;
+  padding: .6rem;
+  text-align: center;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  color: var(--dim);
+  text-decoration: none;
+  font-size: .88rem;
+  font-weight: 500;
+  transition: all .2s;
+  letter-spacing: .3px;
+}
+.auth-tab:hover { border-color: var(--gold); color: var(--gold); }
+.auth-tab.active-tab {
+  background: rgba(212,160,23,.12);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.form-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+  color: var(--dim);
+  font-size: .82rem;
+}
+.form-divider::before,
+.form-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.submit-btn {
+  width: 100%;
+  padding: .85rem;
+  font-size: 1rem;
+  margin-top: .5rem;
+}
+.auth-link {
+  display: block;
+  text-align: center;
+  margin-top: 1.2rem;
+  font-size: .88rem;
+  color: var(--dim);
+}
+.auth-link a {
+  color: var(--gold);
+  text-decoration: none;
+}
+.auth-link a:hover { text-decoration: underline; }
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: 1rem;
+}
+.checkbox-row input[type=checkbox] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.checkbox-row label { font-size: .88rem; color: var(--dim); cursor: pointer; }
+.checkbox-row a { color: var(--gold); text-decoration: none; }
+
+/* ── SIDEBAR INFO ── */
+.auth-info {
+  width: 100%;
+  max-width: 320px;
+  padding-top: .5rem;
+}
+.auth-info h3 {
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  color: var(--gold);
+  margin-bottom: 1rem;
+  letter-spacing: .5px;
+}
+.perk-item {
+  display: flex;
+  gap: .75rem;
+  align-items: flex-start;
+  margin-bottom: 1.2rem;
+}
+.perk-icon { font-size: 1.4rem; flex-shrink: 0; }
+.perk-item h4 { font-size: .88rem; color: var(--text); margin-bottom: .2rem; }
+.perk-item p { font-size: .8rem; color: var(--dim); line-height: 1.5; }
+.auth-promo {
+  margin-top: 1.5rem;
+  padding: 1.2rem;
+  background: linear-gradient(135deg,rgba(212,160,23,.1),rgba(74,158,255,.07));
+  border: 1px solid rgba(212,160,23,.25);
+  border-radius: var(--r);
+  text-align: center;
+}
+.auth-promo strong { color: var(--gold); font-size: 1.1rem; display: block; margin-bottom: .3rem; }
+.auth-promo p { font-size: .82rem; color: var(--dim); }
+
+/* ── DASHBOARD ── */
+.dash-wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 2rem 4rem;
+}
+.dash-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+  padding: 1.5rem 2rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+}
+.dash-avatar {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+  flex-shrink: 0;
+}
+.dash-name { font-family: 'Cinzel', serif; font-size: 1.2rem; color: var(--gold); margin-bottom: .2rem; }
+.dash-meta { font-size: .84rem; color: var(--dim); }
+.dash-actions {
+  display: flex;
+  gap: .8rem;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+.dash-stat {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.3rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.dash-stat-icon { font-size: 1.8rem; }
+.dash-stat-num { font-family: 'Cinzel', serif; font-size: 1.5rem; color: var(--gold); }
+.dash-stat-label { font-size: .8rem; color: var(--dim); }
+
+/* ── CREATE TOPIC / POST forms ── */
+.create-wrap {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 2rem 2rem 4rem;
+}
+.create-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2.5rem;
+  position: relative;
+}
+.create-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(90deg, var(--blue), var(--gold));
+}
+.create-title {
+  font-family: 'Cinzel', serif;
+  font-size: 1.4rem;
+  color: var(--gold);
+  margin-bottom: .4rem;
+  letter-spacing: .5px;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--dim);
+  text-decoration: none;
+  font-size: .88rem;
+  margin-bottom: 1.5rem;
+  transition: color .2s;
+}
+.back-link:hover { color: var(--gold); }
+.select-input {
+  width: 100%;
+  padding: .72rem 1rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  color: var(--text);
+  font-family: 'Roboto', sans-serif;
+  font-size: .94rem;
+  outline: none;
+  cursor: pointer;
+  transition: border-color .2s;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23787890' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  padding-right: 2.5rem;
+}
+.select-input:focus { border-color: var(--gold); }
+option { background: var(--bg2); }
+.tag-group { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+.tag-cb { display: none; }
+.tag-label {
+  padding: .3rem .8rem;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  font-size: .8rem;
+  color: var(--dim);
+  cursor: pointer;
+  transition: all .2s;
+  user-select: none;
+}
+.tag-cb:checked + .tag-label {
+  border-color: var(--gold);
+  background: rgba(212,160,23,.12);
+  color: var(--gold);
+}
+.char-hint { font-size: .78rem; color: var(--dim); text-align: right; margin-top: .3rem; }
+
+@media(max-width:720px){
+  .auth-wrap { flex-direction: column; align-items: center; }
+  .auth-info { max-width: 460px; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .dash-header { flex-direction: column; align-items: flex-start; }
+  .dash-actions { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">На<em>созвоне</em></a>
+    <ul class="nav-links">
+      <li><a href="index.html">О нас</a></li>
+      <li><a href="forum.html">Форум</a></li>
+      <li><a href="auth.html" class="cur">Войти</a></li>
+      <li><a href="catalog.html">Услуги</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════
+     LOGIN PANEL (default)
+════════════════════════════════════════ -->
+<div id="login-panel">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-title">Добро пожаловать</div>
+      <div class="auth-sub">Войдите, чтобы управлять заявками и участвовать в форуме</div>
+
+      <div class="auth-tab-row">
+        <a href="#login-panel" class="auth-tab active-tab">Войти</a>
+        <a href="#register-panel" class="auth-tab">Регистрация</a>
+      </div>
+
+      <form action="/login" method="post">
+        <div class="form-group">
+          <label class="form-label">Email или логин</label>
+          <input class="form-input" type="text" name="login" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Пароль</label>
+          <input class="form-input" type="password" name="password" placeholder="••••••••" required>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="remember" name="remember">
+          <label for="remember">Запомнить меня</label>
+        </div>
+        <button type="submit" class="btn btn-gold submit-btn">Войти в кабинет</button>
+      </form>
+
+      <div class="auth-link">
+        Нет аккаунта? <a href="#register-panel">Зарегистрироваться</a>
+      </div>
+      <div class="auth-link">
+        <a href="#" style="color:var(--dim);font-size:.82rem">Забыли пароль?</a>
+      </div>
+    </div>
+
+    <div class="auth-info">
+      <h3>Зачем регистрироваться?</h3>
+      <div class="perk-item">
+        <div>
+          <h4>Управление заявками</h4>
+          <p>Выбирайте услуги из каталога, отправляйте заявки и отслеживайте их статус в личном кабинете</p>
+        </div>
+      </div>
+      <div class="perk-item">
+        <div>
+          <h4>Форум сообщества</h4>
+          <p>Задавайте вопросы, делитесь кейсами и общайтесь с 500+ клиентами КЦ</p>
+        </div>
+      </div>
+      <div class="perk-item">
+        <div>
+          <h4>Уведомления и отчёты</h4>
+          <p>Получайте ежедневные отчёты по звонкам и мгновенные уведомления о важных событиях</p>
+        </div>
+      </div>
+      <div class="perk-item">
+        <div>
+          <h4>Персональные условия</h4>
+          <p>Зарегистрированным клиентам доступны индивидуальные тарифы и приоритетная поддержка</p>
+        </div>
+      </div>
+      <div class="auth-promo">
+        <strong>Бесплатный пробный день</strong>
+        <p>После регистрации и верификации — 1 день работы КЦ в подарок</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     REGISTER PANEL
+════════════════════════════════════════ -->
+<div id="register-panel">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-title">Создать аккаунт</div>
+      <div class="auth-sub">Присоединяйтесь к 500+ клиентам «На созвоне»</div>
+
+      <div class="auth-tab-row">
+        <a href="#login-panel" class="auth-tab">Войти</a>
+        <a href="#register-panel" class="auth-tab active-tab">Регистрация</a>
+      </div>
+
+      <form action="/register" method="post">
+        <div class="form-group">
+          <label class="form-label">Имя и фамилия</label>
+          <input class="form-input" type="text" name="username" placeholder="Иван Петров" required minlength="3" maxlength="60">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" name="email" placeholder="your@email.com" required>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="form-group">
+            <label class="form-label">Пароль</label>
+            <input class="form-input" type="password" name="password" placeholder="••••••••" required minlength="8">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Повторите пароль</label>
+            <input class="form-input" type="password" name="password2" placeholder="••••••••" required minlength="8">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Сфера вашего бизнеса</label>
+          <select class="select-input" name="business_area">
+            <option value="">Выберите сферу...</option>
+            <option>Интернет-торговля (e-commerce)</option>
+            <option>Ритейл и розничные магазины</option>
+            <option>Медицина и клиники</option>
+            <option>Финансы и банки</option>
+            <option>IT и SaaS</option>
+            <option>Недвижимость</option>
+            <option>Логистика и доставка</option>
+            <option>Образование</option>
+            <option>Страхование</option>
+            <option>Другое</option>
+          </select>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="agree" name="agree" required>
+          <label for="agree">Я принимаю <a href="#">Условия использования</a> и <a href="#">Политику конфиденциальности</a></label>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="news" name="news">
+          <label for="news">Подписаться на новости и специальные предложения</label>
+        </div>
+        <button type="submit" class="btn btn-gold submit-btn">Создать аккаунт</button>
+      </form>
+      <div class="auth-link">Уже есть аккаунт? <a href="#login-panel">Войти</a></div>
+    </div>
+
+    <div class="auth-info">
+      <h3>Бонус за регистрацию</h3>
+      <div class="auth-promo" style="margin-top:0;margin-bottom:1.5rem">
+        <strong>Бесплатный пробный день</strong>
+        <p>Начисляется после верификации контактных данных</p>
+      </div>
+      <div class="perk-item">
+        <div>
+          <h4>Безопасность данных</h4>
+          <p>Все данные шифруются. Пароли хранятся в виде bcrypt-хешей. Никогда не передаём данные третьим лицам.</p>
+        </div>
+      </div>
+      <div class="perk-item">
+        <div>
+          <h4>Быстрый старт</h4>
+          <p>Регистрация — 30 секунд. Сразу после этого — доступ к каталогу услуг и форуму сообщества.</p>
+        </div>
+      </div>
+      <div class="perk-item">
+        <div>
+          <h4>Персональный менеджер</h4>
+          <p>После регистрации с вами свяжется менеджер для обсуждения задачи и подбора пакета услуг.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     DASHBOARD PANEL
+════════════════════════════════════════ -->
+<div id="dashboard-panel">
+  <div class="dash-wrap">
+    <div class="dash-header">
+      <div class="dash-avatar">КЛ</div>
+      <div>
+        <div class="dash-name">Добро пожаловать, Клиент!</div>
+        <div class="dash-meta">Статус: активный · С нами с мая 2026</div>
+        <div style="margin-top:.5rem;display:flex;gap:.5rem;flex-wrap:wrap">
+          <span class="badge badge-green">✓ Email подтверждён</span>
+          <span class="badge badge-blue">Новый клиент</span>
+        </div>
+      </div>
+      <div class="dash-actions">
+        <a href="#new-topic-panel" class="btn btn-gold">+ Новая тема</a>
+        <a href="#new-post-panel" class="btn btn-blue">Написать пост</a>
+        <a href="catalog.html" class="btn btn-outline">Каталог услуг</a>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-stat">
+        <div>
+          <div class="dash-stat-num">0</div>
+          <div class="dash-stat-label">активных заявок</div>
+        </div>
+      </div>
+      <div class="dash-stat">
+        <div>
+          <div class="dash-stat-num">0</div>
+          <div class="dash-stat-label">подключённых услуг</div>
+        </div>
+      </div>
+      <div class="dash-stat">
+        <div>
+          <div class="dash-stat-num">0</div>
+          <div class="dash-stat-label">постов на форуме</div>
+        </div>
+      </div>
+      <div class="dash-stat">
+        <div>
+          <div class="dash-stat-num">—</div>
+          <div class="dash-stat-label">персональный менеджер</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <h2 class="sec-title" style="margin-bottom:1.2rem">Быстрые действия</h2>
+    <div class="grid-3" style="margin-bottom:2.5rem">
+      <a href="#new-topic-panel" class="card" style="text-decoration:none;display:block;padding:1.5rem;text-align:center">
+        <h3 style="font-family:'Cinzel',serif;color:var(--gold);font-size:.95rem;margin-bottom:.3rem">Создать тему</h3>
+        <p style="font-size:.82rem;color:var(--dim)">Задайте вопрос или поделитесь кейсом</p>
+      </a>
+      <a href="#new-post-panel" class="card" style="text-decoration:none;display:block;padding:1.5rem;text-align:center">
+        <h3 style="font-family:'Cinzel',serif;color:var(--gold);font-size:.95rem;margin-bottom:.3rem">Написать пост</h3>
+        <p style="font-size:.82rem;color:var(--dim)">Ответьте в существующей теме</p>
+      </a>
+      <a href="catalog.html" class="card" style="text-decoration:none;display:block;padding:1.5rem;text-align:center">
+        <h3 style="font-family:'Cinzel',serif;color:var(--gold);font-size:.95rem;margin-bottom:.3rem">Каталог услуг</h3>
+        <p style="font-size:.82rem;color:var(--dim)">30 услуг с корзиной заявок</p>
+      </a>
+    </div>
+
+    <!-- RECENT ACTIVITY -->
+    <h2 class="sec-title" style="margin-bottom:1.2rem">Последние активности</h2>
+    <div class="card" style="padding:1.5rem">
+      <div style="text-align:center;padding:2rem;color:var(--dim)">
+        <p>Активностей пока нет.<br>Начните с просмотра <a href="forum.html" style="color:var(--gold)">форума</a> или <a href="catalog.html" style="color:var(--gold)">каталога услуг</a>!</p>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:2rem">
+      <a href="#login-panel" class="btn btn-outline">Выйти из кабинета</a>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     NEW TOPIC PANEL
+════════════════════════════════════════ -->
+<div id="new-topic-panel">
+  <div class="create-wrap">
+    <a href="#dashboard-panel" class="back-link">← Вернуться в кабинет</a>
+    <div class="create-card">
+      <div class="create-title">Создать новую тему</div>
+      <div class="auth-sub" style="margin-bottom:2rem">Тема появится на форуме после проверки модератором</div>
+
+      <form action="#dashboard-panel" method="get">
+        <div class="form-group">
+          <label class="form-label">Раздел форума</label>
+          <select class="select-input" name="category" required>
+            <option value="">Выберите раздел...</option>
+            <option value="qa">Вопросы и ответы</option>
+            <option value="cases">Кейсы и отзывы</option>
+            <option value="news">Новости и акции</option>
+            <option value="chat">Свободное общение</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Заголовок темы</label>
+          <input class="form-input" type="text" name="title" placeholder="Опишите тему кратко и ясно..." required maxlength="120">
+          <div class="char-hint">Макс. 120 символов</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Теги</label>
+          <div class="tag-group">
+            <input type="checkbox" class="tag-cb" id="t1" name="tags" value="question"><label class="tag-label" for="t1">Вопрос</label>
+            <input type="checkbox" class="tag-cb" id="t2" name="tags" value="case"><label class="tag-label" for="t2">Кейс</label>
+            <input type="checkbox" class="tag-cb" id="t3" name="tags" value="review"><label class="tag-label" for="t3">Отзыв</label>
+            <input type="checkbox" class="tag-cb" id="t4" name="tags" value="inbound"><label class="tag-label" for="t4">Входящие</label>
+            <input type="checkbox" class="tag-cb" id="t5" name="tags" value="outbound"><label class="tag-label" for="t5">Исходящие</label>
+            <input type="checkbox" class="tag-cb" id="t6" name="tags" value="support"><label class="tag-label" for="t6">Техподдержка</label>
+            <input type="checkbox" class="tag-cb" id="t7" name="tags" value="news"><label class="tag-label" for="t7">Новость</label>
+            <input type="checkbox" class="tag-cb" id="t8" name="tags" value="offtop"><label class="tag-label" for="t8">Оффтоп</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Текст темы</label>
+          <textarea class="form-textarea" name="body" placeholder="Опишите вашу тему подробно. Добавьте всю необходимую информацию..." required minlength="30" style="min-height:180px"></textarea>
+          <div class="char-hint">Минимум 30 символов</div>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="notif" name="notif" checked>
+          <label for="notif">Уведомлять меня об ответах в этой теме</label>
+        </div>
+
+        <div style="display:flex;gap:.8rem;margin-top:.5rem">
+          <button type="submit" class="btn btn-gold" style="flex:1;padding:.85rem">Опубликовать тему</button>
+          <a href="#dashboard-panel" class="btn btn-outline" style="padding:.85rem 1.5rem">Отмена</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     NEW POST PANEL
+════════════════════════════════════════ -->
+<div id="new-post-panel">
+  <div class="create-wrap">
+    <a href="#dashboard-panel" class="back-link">← Вернуться в кабинет</a>
+    <div class="create-card">
+      <div class="create-title">Написать пост</div>
+      <div class="auth-sub" style="margin-bottom:2rem">Ответьте в существующей теме или оставьте комментарий</div>
+
+      <form action="#dashboard-panel" method="get">
+        <div class="form-group">
+          <label class="form-label">Тема для ответа</label>
+          <select class="select-input" name="thread" required>
+            <option value="">Выберите тему...</option>
+            <option>Как быстро запустить горячую линию с нуля?</option>
+            <option>Что входит в пакет «Техподдержка 1-я линия»?</option>
+            <option>Можно ли подключить только исходящие звонки?</option>
+            <option>КЕЙС: как мы снизили стоимость лида на 40%</option>
+            <option>Отзыв: 6 месяцев на пакете «КЦ для медицины»</option>
+            <option>Новые пакеты для e-commerce и ритейла</option>
+            <option>Как вы оцениваете качество работы КЦ?</option>
+            <option>Знакомство — расскажите о своём бизнесе!</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Ваш ответ</label>
+          <textarea class="form-textarea" name="post_body" placeholder="Напишите ваш ответ. Будьте уважительны и по теме..." required minlength="10" style="min-height:160px"></textarea>
+          <div class="char-hint">Минимум 10 символов</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Упомянуть услугу (необязательно)</label>
+          <select class="select-input" name="service_mention">
+            <option value="">Не упоминать</option>
+            <option>Горячая линия — Старт</option>
+            <option>Горячая линия — Бизнес</option>
+            <option>Холодные звонки — Про</option>
+            <option>Техподдержка 1-я линия</option>
+            <option>Омниканальный КЦ</option>
+            <option>КЦ для медицины</option>
+            <option>КЦ под ключ</option>
+            <option>Аналитика и отчётность</option>
+          </select>
+        </div>
+
+        <div style="display:flex;gap:.8rem;margin-top:.5rem">
+          <button type="submit" class="btn btn-gold" style="flex:1;padding:.85rem">Отправить пост</button>
+          <a href="#dashboard-panel" class="btn btn-outline" style="padding:.85rem 1.5rem">Отмена</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <strong>На созвоне</strong> © 2020–2026 — Безопасная авторизация
+</footer>
+
+</body>
+</html>

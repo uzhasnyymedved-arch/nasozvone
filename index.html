@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>На созвоне — О нас</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── HERO BG ── */
+.hero-wrap{position:relative;padding:6rem 2rem 5rem;text-align:center;overflow:hidden}
+.hero-wrap::before{content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%,rgba(212,160,23,.18) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 50%,rgba(74,158,255,.08) 0%,transparent 60%);
+  pointer-events:none}
+.hero-title{font-family:'Cinzel',serif;font-size:clamp(2.4rem,6vw,4.2rem);font-weight:700;
+  color:var(--gold);text-shadow:0 0 60px rgba(212,160,23,.5);margin-bottom:1rem;letter-spacing:3px}
+.hero-sub{font-size:1.15rem;color:var(--dim);max-width:580px;margin:0 auto 2rem}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1.5rem;margin-bottom:4rem}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:1.8rem 1rem;text-align:center}
+.stat-num{font-family:'Cinzel',serif;font-size:2.2rem;font-weight:700;color:var(--gold);display:block;margin-bottom:.3rem}
+.stat-label{font-size:.84rem;color:var(--dim);letter-spacing:.5px}
+
+/* ── ABOUT GRID ── */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;margin-bottom:4rem}
+.about-text h2{font-family:'Cinzel',serif;font-size:1.9rem;font-weight:600;color:var(--gold);margin-bottom:1rem;letter-spacing:1px}
+.about-text p{color:var(--dim);line-height:1.8;margin-bottom:1rem}
+.about-img{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--border);aspect-ratio:16/9;background:var(--bg3);display:flex;align-items:center;justify-content:center}
+.about-placeholder{font-family:'Cinzel',serif;font-size:3rem;color:var(--gold);opacity:.3}
+
+/* ── FEATURES ── */
+.feature-card{padding:2rem}
+.feature-icon{font-size:2.5rem;margin-bottom:1rem;display:block}
+.feature-card h3{font-family:'Cinzel',serif;font-size:1.1rem;color:var(--gold);margin-bottom:.6rem;letter-spacing:.5px}
+.feature-card p{color:var(--dim);font-size:.92rem;line-height:1.7}
+.feature-card::before{content:'';display:block;width:2rem;height:2px;background:var(--gold);margin-bottom:1.2rem;border-radius:1px}
+
+/* ── TEAM ── */
+.team-card{text-align:center;padding:2rem 1.5rem}
+.team-avatar{width:80px;height:80px;border-radius:50%;margin:0 auto 1rem;
+  background:linear-gradient(135deg,var(--bg3),var(--border));border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:2rem}
+.team-card h3{font-family:'Cinzel',serif;font-size:1rem;color:var(--gold);margin-bottom:.3rem}
+.team-card p{font-size:.84rem;color:var(--dim)}
+
+/* ── CONTACTS ── */
+.contacts-layout{display:grid;grid-template-columns:1fr 1.4fr;gap:2.5rem;align-items:start}
+.contact-block{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:2rem}
+.contact-block h2{font-family:'Cinzel',serif;font-size:1.5rem;color:var(--gold);margin-bottom:1.8rem;letter-spacing:.5px}
+.contact-item{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.5rem}
+.contact-icon{font-size:1.3rem;flex-shrink:0;margin-top:.05rem}
+.contact-item h4{font-size:.82rem;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.25rem}
+.contact-item a,.contact-item p{color:var(--text);text-decoration:none;font-size:.96rem;display:block;line-height:1.5}
+.contact-item a:hover{color:var(--gold)}
+.map-wrap{border-radius:var(--r);overflow:hidden;border:1px solid var(--border)}
+.map-wrap iframe{display:block;width:100%;height:420px;border:none;filter:brightness(.85) saturate(.9)}
+.social-row{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.5rem}
+.social-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1rem;border-radius:var(--r);
+  background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;
+  font-size:.85rem;transition:all .2s}
+.social-btn:hover{border-color:var(--gold);color:var(--gold)}
+.hours-row{display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.9rem}
+.hours-row:last-child{border-bottom:none}
+.hours-row span{color:var(--dim)}
+.hours-row strong{color:var(--text)}
+
+@media(max-width:860px){
+  .about-grid,.contacts-layout{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">На<em>созвоне</em></a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="cur">О нас</a></li>
+      <li><a href="forum.html">Форум</a></li>
+      <li><a href="catalog.html">Услуги</a></li>
+    </ul>
+    <!-- NAV_AUTH -->
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-wrap">
+  <h1 class="hero-title">На созвоне</h1>
+  <p class="hero-sub">Аутсорсинговый контакт-центр полного цикла. Входящие, исходящие, техподдержка — берём на себя всё общение с вашими клиентами.</p>
+  <div class="hero-btns">
+    <a href="catalog.html" class="btn btn-gold">Смотреть услуги</a>
+    <a href="auth.html" class="btn btn-outline">Оставить заявку</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="container section">
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-num">500+</span>
+      <span class="stat-label">Клиентов обслужено</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">30+</span>
+      <span class="stat-label">Услуг в каталоге</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">10 000</span>
+      <span class="stat-label">Звонков в день</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">4.9 ★</span>
+      <span class="stat-label">Рейтинг компании</span>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="about-grid">
+    <div class="about-text">
+      <h2>Кто мы такие?</h2>
+      <p>«На созвоне» — аутсорсинговый контакт-центр, работающий с 2020 года. Мы берём на себя весь клиентский сервис: горячие линии, холодные звонки, техподдержку и омниканальную коммуникацию.</p>
+      <p>Наша миссия — дать бизнесу любого масштаба профессиональный голос. Мы гарантируем качество каждого разговора, SLA по каждому каналу и полную прозрачность через личный кабинет.</p>
+      <p>В нашем каталоге — готовые пакеты для стартапов и решения enterprise-уровня для корпораций с тысячами звонков в сутки.</p>
+      <div style="display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.5rem">
+        <span class="badge badge-gold">Лицензированный КЦ</span>
+        <span class="badge badge-blue">Поддержка 24/7</span>
+        <span class="badge badge-green">SLA 95%+</span>
+      </div>
+    </div>
+    <div class="about-img">
+      <span class="about-placeholder" style="font-size:5rem;opacity:.10">📞</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- FEATURES -->
+  <h2 class="sec-title">Почему выбирают нас</h2>
+  <p class="sec-sub">Шесть причин доверить нам общение с вашими клиентами</p>
+  <div class="grid-3" style="margin-bottom:3rem">
+    <div class="card feature-card">
+      <h3>Быстрый запуск</h3>
+      <p>Подключаем новый проект за 3–5 рабочих дней. Операторы обучены по вашим скриптам ещё до первого звонка.</p>
+    </div>
+    <div class="card feature-card">
+      <h3>Прозрачная аналитика</h3>
+      <p>Личный кабинет с отчётами в реальном времени: количество звонков, конверсия, FCR, NPS и запись каждого разговора.</p>
+    </div>
+    <div class="card feature-card">
+      <h3>Гарантированный SLA</h3>
+      <p>Прописываем уровень сервиса в договоре. Штрафные санкции за нарушение — вы всегда защищены.</p>
+    </div>
+    <div class="card feature-card">
+      <h3>Омниканальность</h3>
+      <p>Телефон, чат, email, мессенджеры — единая очередь обращений в одном окне для оператора.</p>
+    </div>
+    <div class="card feature-card">
+      <h3>Поддержка 24/7</h3>
+      <p>Ночные смены, праздники, пиковые нагрузки — мы всегда на связи. Без доплат за сверхурочные для вас.</p>
+    </div>
+    <div class="card feature-card">
+      <h3>Контроль качества</h3>
+      <p>Каждый оператор проходит регулярное QA. Мы сами сообщаем о проблемах раньше, чем их замечает клиент.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- TEAM -->
+  <h2 class="sec-title">Наша команда</h2>
+  <p class="sec-sub">Люди, которые отвечают за качество каждого разговора</p>
+  <div class="grid-3" style="margin-bottom:3rem">
+    <div class="card team-card">
+      <div class="team-avatar">АМ</div>
+      <h3>Алексей Морозов</h3>
+      <p>CEO & Основатель<br><span style="color:var(--dim);font-size:.8rem">12 лет в клиентском сервисе</span></p>
+    </div>
+    <div class="card team-card">
+      <div class="team-avatar">ДИ</div>
+      <h3>Дарья Иванова</h3>
+      <p>Директор по клиентам<br><span style="color:var(--dim);font-size:.8rem">NPS и CX-стратегия</span></p>
+    </div>
+    <div class="card team-card">
+      <div class="team-avatar">КП</div>
+      <h3>Кирилл Петров</h3>
+      <p>Руководитель операторов<br><span style="color:var(--dim);font-size:.8rem">Обучение и контроль качества</span></p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- CONTACTS -->
+  <h2 class="sec-title">Контакты</h2>
+  <p class="sec-sub">Расскажем о задаче и подберём подходящий пакет услуг</p>
+  <div class="contacts-layout">
+    <div class="contact-block">
+      <h2>Свяжитесь с нами</h2>
+
+      <div class="contact-item">
+        <div>
+          <h4>Телефоны</h4>
+          <a href="tel:+78005553535">+7 (800) 555-35-35 — бесплатно</a>
+          <a href="tel:+74951234567">+7 (495) 123-45-67 — офис</a>
+          <a href="tel:+74959876543">+7 (495) 987-65-43 — продажи</a>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <div>
+          <h4>Электронная почта</h4>
+          <a href="mailto:hello@nasozvoне.ru">hello@nasozvoне.ru</a>
+          <a href="mailto:sales@nasozvoне.ru">sales@nasozvoне.ru</a>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <div>
+          <h4>Адрес офиса</h4>
+          <p>г. Москва, ул. Тверская, д. 12, офис 301</p>
+          <p style="font-size:.84rem;color:var(--dim);margin-top:.2rem">м. Тверская, 3 мин пешком</p>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <div>
+          <h4>Часы работы офиса</h4>
+          <div class="hours-row"><span>Пн–Пт</span><strong>9:00 – 18:00</strong></div>
+          <div class="hours-row"><span>Сб</span><strong>10:00 – 15:00</strong></div>
+          <div class="hours-row"><span>Вс</span><strong>Выходной</strong></div>
+          <p style="font-size:.82rem;color:var(--dim);margin-top:.5rem">Операторский зал — круглосуточно</p>
+        </div>
+      </div>
+
+      <div class="social-row">
+        <a href="#" class="social-btn">Telegram</a>
+        <a href="#" class="social-btn">WhatsApp</a>
+        <a href="#" class="social-btn">VK</a>
+        <a href="#" class="social-btn">YouTube</a>
+      </div>
+    </div>
+
+    <!-- MAP -->
+    <div>
+      <div class="map-wrap">
+        <iframe
+          src="https://www.openstreetmap.org/export/embed.html?bbox=37.59%2C55.73%2C37.66%2C55.77&layer=mapnik&marker=55.7522%2C37.6243"
+          allowfullscreen
+          loading="lazy"
+          title="Карта офиса На созвоне"
+        ></iframe>
+      </div>
+      <p style="font-size:.82rem;color:var(--dim);margin-top:.7rem;padding-left:.5rem">
+        г. Москва, ул. Тверская, д. 12 — <a href="https://www.openstreetmap.org/?mlat=55.7522&mlon=37.6243#map=16/55.7522/37.6243" style="color:var(--gold)" target="_blank">Открыть в OSM</a>
+      </p>
+
+      <!-- QUICK CONTACT FORM -->
+      <div class="card" style="margin-top:1.5rem;padding:1.8rem">
+        <h3 style="font-family:'Cinzel',serif;color:var(--gold);margin-bottom:1.2rem;font-size:1.1rem">Быстрая заявка</h3>
+        <form action="#" method="post">
+          <div class="form-group">
+            <label class="form-label">Ваше имя</label>
+            <input class="form-input" type="text" name="name" placeholder="Имя и фамилия" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" name="email" placeholder="your@email.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Сообщение</label>
+            <textarea class="form-textarea" name="msg" placeholder="Опишите задачу: тип звонков, объём, требования..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-gold" style="width:100%">Отправить заявку</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <strong>На созвоне</strong> © 2020–2026 — Аутсорсинговый контакт-центр<br>
+  <span style="font-size:.78rem;margin-top:.4rem;display:block">Лицензия на телефонное обслуживание №77-КЦ-2020. Все права защищены.</span>
+</footer>
+
+</body>
+</html>

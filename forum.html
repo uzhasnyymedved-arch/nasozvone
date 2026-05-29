@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>На созвоне — Форум</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── FORUM LAYOUT ── */
+.forum-wrap{max-width:900px;margin:0 auto;padding:0 2rem}
+
+/* ── CATEGORY ── */
+.category{margin-bottom:2.5rem}
+.category-header{display:flex;align-items:center;gap:1rem;padding:1rem 1.5rem;
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r) var(--r) 0 0;
+  border-bottom:2px solid var(--gold)}
+.cat-info h2{font-family:'Cinzel',serif;font-size:1.1rem;color:var(--gold);letter-spacing:.5px}
+.cat-info p{font-size:.82rem;color:var(--dim);margin-top:.1rem}
+.cat-meta{margin-left:auto;text-align:right;font-size:.8rem;color:var(--dim);white-space:nowrap}
+.cat-meta strong{display:block;font-size:1rem;color:var(--text)}
+
+/* ── THREAD (details/summary) ── */
+.thread{border:1px solid var(--border);border-top:none;background:var(--bg2);transition:background .2s}
+.thread:last-child{border-radius:0 0 var(--r) var(--r)}
+.thread summary{
+  list-style:none;display:flex;align-items:center;gap:1rem;padding:1rem 1.5rem;cursor:pointer;
+  transition:background .2s;user-select:none;
+}
+.thread summary::-webkit-details-marker{display:none}
+.thread summary:hover{background:var(--bg3)}
+.thread[open] summary{background:var(--bg3);border-bottom:1px solid var(--border)}
+.thread-dot{width:10px;height:10px;border-radius:50%;background:var(--dim);flex-shrink:0}
+.thread[open] .thread-dot{background:var(--gold)}
+.thread-title{flex:1;font-weight:500;color:var(--text);font-size:.95rem}
+.thread-title em{display:block;font-style:normal;font-size:.78rem;color:var(--dim);margin-top:.15rem}
+.thread-replies{font-size:.8rem;color:var(--dim);white-space:nowrap;text-align:right}
+.thread-replies strong{display:block;color:var(--text);font-size:.95rem}
+.thread-hot{color:var(--red)}
+.thread-pin{font-size:.75rem;padding:.1rem .45rem;border-radius:4px;background:rgba(212,160,23,.15);color:var(--gold);margin-right:.3rem}
+
+/* ── THREAD CONTENT ── */
+.thread-body{padding:1.5rem}
+.post{display:flex;gap:1rem;margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.post:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.post-meta{text-align:center;flex-shrink:0;width:80px}
+.post-meta .avatar{width:48px;height:48px;font-size:1.1rem;margin:0 auto .4rem}
+.post-meta .username{font-size:.75rem;color:var(--gold);font-weight:500;word-break:break-all}
+.post-meta .role{font-size:.7rem;color:var(--dim);margin-top:.1rem}
+.post-content{flex:1}
+.post-header{display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem;flex-wrap:wrap}
+.post-date{font-size:.78rem;color:var(--dim)}
+.post-text{color:var(--text);font-size:.92rem;line-height:1.75}
+.post-text p{margin-bottom:.6rem}
+.post-text p:last-child{margin-bottom:0}
+.reply-form{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:1rem;margin-top:1rem}
+.reply-form p{font-size:.85rem;color:var(--dim);margin-bottom:.7rem}
+.reply-form a{color:var(--gold);text-decoration:none}
+.reply-form a:hover{text-decoration:underline}
+
+/* ── STICKY NOTE ── */
+.forum-notice{background:linear-gradient(135deg,rgba(212,160,23,.08),rgba(74,158,255,.06));
+  border:1px solid rgba(212,160,23,.2);border-radius:var(--r);padding:1rem 1.5rem;
+  margin-bottom:2rem;display:flex;align-items:center;gap:1rem;font-size:.9rem;color:var(--dim)}
+.forum-notice strong{color:var(--gold)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">На<em>созвоне</em></a>
+    <ul class="nav-links">
+      <li><a href="index.html">О нас</a></li>
+      <li><a href="forum.html" class="cur">Форум</a></li>
+      <li><a href="catalog.html">Услуги</a></li>
+    </ul>
+    <!-- NAV_AUTH -->
+  </div>
+</nav>
+
+<section class="page-hero">
+  <h1>Форум сообщества</h1>
+  <p>Вопросы, кейсы, отзывы — делитесь опытом работы с контакт-центром</p>
+</section>
+
+<div class="container">
+  <div class="forum-wrap">
+
+    <div class="forum-notice">
+      <div><strong>Правила форума:</strong> уважайте собеседников, не спамьте, рекламные предложения — только в разделе «Партнёрство». <!-- NOTICE_AUTH --></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         КАТЕГОРИЯ 1: ВОПРОСЫ И ОТВЕТЫ
+    ══════════════════════════════════════════ -->
+    <div class="category">
+      <div class="category-header">
+        <div class="cat-info">
+          <h2>Вопросы и ответы</h2>
+          <p>Всё об услугах КЦ, тарифах и процессе подключения</p>
+        </div>
+        <div class="cat-meta"><strong>18</strong>тем</div>
+      </div>
+
+      <!-- Thread 1 -->
+      <details class="thread" open>
+        <summary>
+          <span class="thread-dot"></span>
+          <div class="thread-title">
+            <span class="thread-pin">ЗАКРЕП</span>Как быстро можно запустить горячую линию с нуля?
+            <em>Автор: Manager_Pro · 14 мая 2026</em>
+          </div>
+          <div class="thread-replies"><strong>37</strong>ответов</div>
+        </summary>
+        <div class="thread-body">
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">M</div>
+              <div class="username">Manager_Pro</div>
+              <div class="role">Клиент</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="badge badge-gold">ОП</span>
+                <span class="post-date">14 мая 2026, 14:22</span>
+              </div>
+              <div class="post-text">
+                <p>Добрый день! Нам нужно срочно запустить горячую линию для нового продукта. Скажите, реально ли уложиться в 5 рабочих дней от заключения договора до первого звонка?</p>
+                <p>У нас уже есть FAQ из 40 вопросов и скрипты — готовы предоставить сразу. Нагрузка ожидается около 150–200 звонков в сутки.</p>
+              </div>
+            </div>
+          </div>
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">A</div>
+              <div class="username">Admin</div>
+              <div class="role">Администрация</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="badge badge-red">ОФИЦ.</span>
+                <span class="post-date">14 мая 2026, 15:30</span>
+              </div>
+              <div class="post-text">
+                <p>Добрый день! Да, 5 рабочих дней — реально при наличии готового FAQ и скриптов. Стандартная процедура: день 1 — договор и брифинг, дни 2–3 — обучение операторов, день 4 — тест-звонки и правки, день 5 — запуск в боевой режим.</p>
+                <p>При нагрузке 150–200 звонков/сутки рекомендуем пакет «Горячая линия — Бизнес». Напишите нам на <strong>sales@nasozvoне.ru</strong> — назначим встречу.</p>
+              </div>
+            </div>
+          </div>
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">E</div>
+              <div class="username">EcomDirector</div>
+              <div class="role">Клиент</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="post-date">15 мая 2026, 09:05</span>
+              </div>
+              <div class="post-text">
+                <p>Могу подтвердить — мы запустили за 4 дня. Главное, что готовый скрипт был. Оператор уже на пятый день разговаривал лучше, чем наши менеджеры 😄</p>
+              </div>
+            </div>
+          </div>
+          <div class="reply-form"><!-- REPLY_FORM_1 --></div>
+        </div>
+      </details>
+
+      <!-- Thread 2 -->
+      <details class="thread">
+        <summary>
+          <span class="thread-dot"></span>
+          <div class="thread-title">
+            Что входит в пакет «Техподдержка 1-я линия» — полный разбор
+            <em>Автор: TechLead_KK · 10 мая 2026</em>
+          </div>
+          <div class="thread-replies"><strong>21</strong>ответов</div>
+        </summary>
+        <div class="thread-body">
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">T</div>
+              <div class="username">TechLead_KK</div>
+              <div class="role">Разработчик</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="badge badge-gold">ОП</span>
+                <span class="post-date">10 мая 2026, 18:30</span>
+              </div>
+              <div class="post-text">
+                <p>Нужна техподдержка 1-й линии для нашего SaaS-продукта. Как разграничивается 1-я и 2-я линия? Что делает оператор, если вопрос выходит за пределы FAQ?</p>
+              </div>
+            </div>
+          </div>
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">A</div>
+              <div class="username">Admin</div>
+              <div class="role">Администрация</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="badge badge-red">ОФИЦ.</span>
+                <span class="post-date">11 мая 2026, 10:00</span>
+              </div>
+              <div class="post-text">
+                <p>1-я линия — это приём, классификация и решение типовых обращений по заранее согласованной базе знаний. Всё, что выходит за её рамки, оператор фиксирует в тикет-системе и эскалирует на вашу 2-ю линию с описанием проблемы, средой воспроизведения и приоритетом.</p>
+                <p>Если нужно — выстраиваем и 2-ю линию на нашей стороне. Тогда к нам приходит только то, что вообще не может решить КЦ.</p>
+              </div>
+            </div>
+          </div>
+          <div class="reply-form"><!-- REPLY_FORM_2 --></div>
+        </div>
+      </details>
+
+      <!-- Thread 3 -->
+      <details class="thread">
+        <summary>
+          <span class="thread-dot"></span>
+          <div class="thread-title">
+            Можно ли подключить только исходящие звонки без входящих?
+            <em>Автор: SalesManager · 5 мая 2026</em>
+          </div>
+          <div class="thread-replies"><strong>9</strong>ответов</div>
+        </summary>
+        <div class="thread-body">
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">S</div>
+              <div class="username">SalesManager</div>
+              <div class="role">Маркетолог</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="badge badge-gold">ОП</span>
+                <span class="post-date">5 мая 2026, 20:15</span>
+              </div>
+              <div class="post-text">
+                <p>Нам нужны только холодные звонки по базе — горячая линия пока не нужна. Есть ли пакет только под исходящие, без входящих?</p>
+              </div>
+            </div>
+          </div>
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">A</div>
+              <div class="username">Admin</div>
+              <div class="role">Администрация</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="badge badge-red">ОФИЦ.</span>
+                <span class="post-date">5 мая 2026, 21:00</span>
+              </div>
+              <div class="post-text">
+                <p>Да, конечно! Пакеты «Холодные звонки — Старт» и «Холодные звонки — Про» — это чисто исходящие. Предоставляем базу или работаем с вашей. Смотрите <a href="catalog.html" style="color:var(--gold)">каталог</a> — фильтр «Исходящие».</p>
+              </div>
+            </div>
+          </div>
+          <div class="reply-form"><!-- REPLY_FORM_3 --></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         КАТЕГОРИЯ 2: КЕЙСЫ И ОТЗЫВЫ
+    ══════════════════════════════════════════ -->
+    <div class="category">
+      <div class="category-header">
+        <div class="cat-info">
+          <h2>Кейсы и отзывы</h2>
+          <p>Опыт наших клиентов, результаты и цифры</p>
+        </div>
+        <div class="cat-meta"><strong>24</strong>темы</div>
+      </div>
+
+      <!-- Thread 1 -->
+      <details class="thread">
+        <summary>
+          <span class="thread-dot"></span>
+          <div class="thread-title">
+            КЕЙС: как мы снизили стоимость лида на 40% за счёт КЦ
+            <em>Автор: GrowthHacker_VM · 20 мая 2026</em>
+          </div>
+          <div class="thread-replies"><strong>14</strong>ответов</div>
+        </summary>
+        <div class="thread-body">
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">G</div>
+              <div class="username">GrowthHacker_VM</div>
+              <div class="role">CMO</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="badge badge-green">КЕЙС</span>
+                <span class="post-date">20 мая 2026, 10:00</span>
+              </div>
+              <div class="post-text">
+                <p>Поделюсь результатами за 3 месяца. До подключения КЦ менеджеры сами перезванивали лидам с сайта — среднее время ответа было 47 минут. Конверсия лид→встреча: 12%.</p>
+                <p>После подключения пакета «Обработка входящих лидов»: время первого звонка — 3 минуты, конверсия выросла до 21%. <strong>Стоимость лида снизилась на 43%.</strong> ROI за квартал положительный.</p>
+              </div>
+            </div>
+          </div>
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">N</div>
+              <div class="username">NoviyBiznes</div>
+              <div class="role">Предприниматель</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="post-date">20 мая 2026, 11:45</span>
+              </div>
+              <div class="post-text">
+                <p>Отличные цифры! А как быстро операторы разобрались в вашем продукте? У нас специфичная B2B-тема, боимся, что будут звучать неубедительно.</p>
+              </div>
+            </div>
+          </div>
+          <div class="reply-form"><!-- REPLY_FORM_4 --></div>
+        </div>
+      </details>
+
+      <!-- Thread 2 -->
+      <details class="thread">
+        <summary>
+          <span class="thread-dot"></span>
+          <div class="thread-title">
+            Отзыв: 6 месяцев на пакете «КЦ для медицины» — честно про плюсы и минусы
+            <em>Автор: ClinicManager · 18 мая 2026</em>
+          </div>
+          <div class="thread-replies"><strong>7</strong>ответов</div>
+        </summary>
+        <div class="thread-body">
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">C</div>
+              <div class="username">ClinicManager</div>
+              <div class="role">Клиент</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="badge badge-blue">ОТЗЫВ</span>
+                <span class="post-date">18 мая 2026, 16:00</span>
+              </div>
+              <div class="post-text">
+                <p><strong>Плюсы:</strong> ни один звонок не потерян с момента запуска, запись на приём работает без сбоев, операторы знают специфику медицинской этики.</p>
+                <p><strong>Минусы:</strong> первые две недели было несколько ошибок в произношении названий препаратов — поправили после фидбека. В целом — рекомендую для клиник с потоком от 50 звонков/день.</p>
+              </div>
+            </div>
+          </div>
+          <div class="reply-form"><!-- REPLY_FORM_5 --></div>
+        </div>
+      </details>
+
+      <!-- Thread 3 -->
+      <details class="thread">
+        <summary>
+          <span class="thread-dot"></span>
+          <div class="thread-title">
+            Опыт использования пакета «Аналитика и отчётность» — стоит ли?
+            <em>Автор: DataDriven_CEO · 16 мая 2026</em>
+          </div>
+          <div class="thread-replies"><strong>11</strong>ответов</div>
+        </summary>
+        <div class="thread-body">
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">D</div>
+              <div class="username">DataDriven_CEO</div>
+              <div class="role">Директор</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="badge badge-gold">ОП</span>
+                <span class="post-date">16 мая 2026, 19:30</span>
+              </div>
+              <div class="post-text">
+                <p>Подключили «Аналитику» как дополнение к базовому пакету. Теперь каждое утро получаем дашборд: количество звонков, FCR, NPS, топ-5 причин обращений. За месяц нашли три дыры в скриптах и закрыли их. Считаю деньги потраченными очень правильно.</p>
+              </div>
+            </div>
+          </div>
+          <div class="reply-form"><!-- REPLY_FORM_6 --></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         КАТЕГОРИЯ 3: НОВОСТИ И АКЦИИ
+    ══════════════════════════════════════════ -->
+    <div class="category">
+      <div class="category-header">
+        <div class="cat-info">
+          <h2>Новости и акции</h2>
+          <p>Обновления сервиса, специальные предложения, события</p>
+        </div>
+        <div class="cat-meta"><strong>11</strong>тем</div>
+      </div>
+
+      <!-- Thread 1 -->
+      <details class="thread">
+        <summary>
+          <span class="thread-dot"></span>
+          <div class="thread-title">
+            <span class="thread-pin">ЗАКРЕП</span>Новые пакеты для e-commerce и ритейла — запуск в июне 2026
+            <em>Автор: Администрация · 1 мая 2026</em>
+          </div>
+          <div class="thread-replies"><strong class="thread-hot">52</strong>ответов</div>
+        </summary>
+        <div class="thread-body">
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">A</div>
+              <div class="username">Admin</div>
+              <div class="role">Администратор</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="badge badge-red">ОФИЦ.</span>
+                <span class="post-date">1 мая 2026, 12:00</span>
+              </div>
+              <div class="post-text">
+                <p>Рады сообщить: в июне запускаем специализированные пакеты для интернет-магазинов и ритейла — с интеграцией в 1С, Bitrix24 и amoCRM. Операторы будут видеть историю заказов прямо во время звонка.</p>
+                <p>Ранняя запись до 1 июня — скидка 15% на первый месяц. Пишите на <strong>sales@nasozvoне.ru</strong>.</p>
+              </div>
+            </div>
+          </div>
+          <div class="reply-form"><!-- REPLY_FORM_7 --></div>
+        </div>
+      </details>
+
+      <!-- Thread 2 -->
+      <details class="thread">
+        <summary>
+          <span class="thread-dot"></span>
+          <div class="thread-title">
+            Вебинар: «Как выбрать тип КЦ для вашего бизнеса» — 5 июня 2026
+            <em>Автор: Администрация · 25 апр. 2026</em>
+          </div>
+          <div class="thread-replies"><strong>18</strong>ответов</div>
+        </summary>
+        <div class="thread-body">
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">A</div>
+              <div class="username">Admin</div>
+              <div class="role">Администратор</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="badge badge-red">ОФИЦ.</span>
+                <span class="post-date">25 апр. 2026, 09:00</span>
+              </div>
+              <div class="post-text">
+                <p>5 июня в 14:00 (МСК) проводим бесплатный вебинар: разберём, когда нужен входящий КЦ, а когда исходящий, как считать ROI и на что смотреть в договоре. Регистрация по ссылке в профиле.</p>
+              </div>
+            </div>
+          </div>
+          <div class="reply-form"><!-- REPLY_FORM_8 --></div>
+        </div>
+      </details>
+
+      <!-- Thread 3 -->
+      <details class="thread">
+        <summary>
+          <span class="thread-dot"></span>
+          <div class="thread-title">
+            Обновление SLA: теперь гарантируем ответ за 20 секунд на 95% звонков
+            <em>Автор: Администрация · 26 мая 2026</em>
+          </div>
+          <div class="thread-replies"><strong>8</strong>ответов</div>
+        </summary>
+        <div class="thread-body">
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">A</div>
+              <div class="username">Admin</div>
+              <div class="role">Администратор</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="badge badge-red">ОФИЦ.</span>
+                <span class="post-date">26 мая 2026, 08:00</span>
+              </div>
+              <div class="post-text">
+                <p>С июня обновляем стандарт SLA во всех пакетах класса «Бизнес» и выше: ответ оператора — в течение 20 секунд на 95% входящих. Это прописано в договоре с финансовой ответственностью. Подробнее — в <a href="catalog.html" style="color:var(--gold)">каталоге услуг</a>.</p>
+              </div>
+            </div>
+          </div>
+          <div class="reply-form"><!-- REPLY_FORM_9 --></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         КАТЕГОРИЯ 4: СВОБОДНОЕ ОБЩЕНИЕ
+    ══════════════════════════════════════════ -->
+    <div class="category">
+      <div class="category-header">
+        <div class="cat-info">
+          <h2>Свободное общение</h2>
+          <p>Оффтоп, знакомства, советы предпринимателям</p>
+        </div>
+        <div class="cat-meta"><strong>19</strong>тем</div>
+      </div>
+
+      <!-- Thread 1 -->
+      <details class="thread">
+        <summary>
+          <span class="thread-dot"></span>
+          <div class="thread-title">
+            Как вы оцениваете качество работы вашего КЦ? Делимся метриками!
+            <em>Автор: Biznes_RU · 1 янв. 2026</em>
+          </div>
+          <div class="thread-replies"><strong class="thread-hot">98</strong>ответов</div>
+        </summary>
+        <div class="thread-body">
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">B</div>
+              <div class="username">Biznes_RU</div>
+              <div class="role">Предприниматель</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="badge badge-gold">ОП</span>
+                <span class="post-date">1 янв. 2026, 00:01</span>
+              </div>
+              <div class="post-text">
+                <p>С Новым годом! Давайте соберём табличку: какую метрику вы считаете главной для оценки КЦ? NPS, FCR, AHT, конверсия? Пишите свои главные KPI!</p>
+              </div>
+            </div>
+          </div>
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">E</div>
+              <div class="username">EcomDirector</div>
+              <div class="role">Клиент</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="post-date">1 янв. 2026, 00:45</span>
+              </div>
+              <div class="post-text">
+                <p>FCR (First Call Resolution) — главная. Если клиент не перезванивает по той же проблеме, значит оператор справился. У нас сейчас 78%, хотим до 85%.</p>
+              </div>
+            </div>
+          </div>
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">C</div>
+              <div class="username">ClinicManager</div>
+              <div class="role">Клиент</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="post-date">1 янв. 2026, 01:12</span>
+              </div>
+              <div class="post-text">
+                <p>Для медицины главное — CSat (удовлетворённость) и процент потерянных звонков. Если пациент не дозвонился — это уже катастрофа для репутации клиники.</p>
+              </div>
+            </div>
+          </div>
+          <div class="reply-form"><!-- REPLY_FORM_10 --></div>
+        </div>
+      </details>
+
+      <!-- Thread 2 -->
+      <details class="thread">
+        <summary>
+          <span class="thread-dot"></span>
+          <div class="thread-title">
+            Знакомство — расскажите о своём бизнесе и задаче для КЦ!
+            <em>Автор: Администрация · вечная тема</em>
+          </div>
+          <div class="thread-replies"><strong>73</strong>ответов</div>
+        </summary>
+        <div class="thread-body">
+          <div class="post">
+            <div class="post-meta">
+              <div class="avatar">A</div>
+              <div class="username">Admin</div>
+              <div class="role">Администратор</div>
+            </div>
+            <div class="post-content">
+              <div class="post-header">
+                <span class="badge badge-red">ОФИЦ.</span>
+                <span class="post-date">1 янв. 2020, 00:00</span>
+              </div>
+              <div class="post-text">
+                <p>Добро пожаловать на форум «На созвоне»! Расскажите о себе: ваша сфера бизнеса, какую задачу решаете с помощью КЦ и что привело вас к нам. Мы рады каждому!</p>
+              </div>
+            </div>
+          </div>
+          <div class="reply-form"><!-- REPLY_FORM_11 --></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- CREATE TOPIC CTA -->
+    <div style="text-align:center;padding:2rem 0 1rem">
+      <p style="color:var(--dim);margin-bottom:1rem">Хотите создать новую тему?</p>
+      <!-- CTA_AUTH -->
+    </div>
+
+  </div>
+</div>
+
+<footer class="footer">
+  <strong>На созвоне</strong> © 2020–2026 — Форум сообщества
+</footer>
+
+</body>
+</html>

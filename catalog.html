@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>На созвоне — Каталог услуг</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.ct,.cpt,.rf,.rs{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* CSS counter for cart badge */
+body{counter-reset:cart-cnt}
+.ct:checked{counter-increment:cart-cnt}
+.cart-cnt{min-width:22px;height:22px;background:var(--gold);color:#1a0d00;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700}
+.cart-cnt::before{content:counter(cart-cnt)}
+
+/* Cart toggle button */
+.cart-toggle-btn{display:flex;align-items:center;gap:.6rem;padding:.45rem 1rem;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;color:var(--text);font-size:.88rem;transition:all .2s;user-select:none;white-space:nowrap}
+.cart-toggle-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Overlay + panel */
+.cart-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:299;cursor:pointer}
+.cart-panel{position:fixed;top:0;right:-390px;width:370px;height:100vh;background:var(--bg2);border-left:1px solid var(--border);z-index:300;transition:right .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+.cart-head{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);flex-shrink:0}
+.cart-head h2{font-family:'Cinzel',serif;font-size:1.1rem;color:var(--gold);display:flex;align-items:center;gap:.6rem}
+.close-cart{font-size:1.6rem;cursor:pointer;color:var(--dim);line-height:1;padding:.1rem .35rem;border-radius:4px;transition:color .2s;user-select:none}
+.close-cart:hover{color:var(--text)}
+.cart-items{flex:1;overflow-y:auto;padding:.6rem .8rem}
+.cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1rem;color:var(--dim);text-align:center;gap:.7rem;font-size:.9rem}
+.cart-empty-icon{font-size:3rem}
+.ci{display:none;align-items:center;gap:.75rem;padding:.7rem;margin:.3rem 0;background:var(--bg3);border-radius:var(--r);border:1px solid var(--border)}
+.ci-img{width:46px;height:46px;border-radius:6px;object-fit:cover;object-position:top center;flex-shrink:0;background:var(--bg)}
+.ci-info{flex:1;min-width:0}
+.ci-name{font-size:.87rem;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-price{font-size:.78rem;color:var(--gold);margin-top:.15rem}
+.ci-remove{cursor:pointer;color:var(--dim);font-size:1.1rem;padding:.15rem .35rem;border-radius:4px;transition:all .2s;flex-shrink:0;user-select:none;border:1px solid transparent}
+.ci-remove:hover{color:var(--red);border-color:rgba(224,85,85,.3)}
+.cart-foot{border-top:1px solid var(--border);padding:1.2rem 1.5rem;flex-shrink:0}
+.cart-checkout{display:block;width:100%;padding:.82rem;background:linear-gradient(135deg,var(--gold),var(--gold-l));color:#1a0d00;border:none;border-radius:var(--r);font-family:'Cinzel',serif;font-size:.95rem;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;transition:all .2s;letter-spacing:.5px}
+.cart-checkout:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(212,160,23,.4)}
+
+/* Filter bar */
+.filter-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:2rem}
+.filter-sep{width:1px;height:26px;background:var(--border);flex-shrink:0;margin:0 .4rem}
+.fb{padding:.38rem .85rem;border-radius:99px;border:1px solid var(--border);color:var(--dim);cursor:pointer;font-size:.81rem;transition:all .2s;user-select:none}
+.fb:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Catalog grid */
+.catalog-grid{display:flex;flex-wrap:wrap;gap:1.25rem;align-content:start}
+.hcard{flex:0 0 calc(33.333% - .84rem);min-width:210px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .25s,box-shadow .2s,transform .2s}
+.hcard:hover{border-color:rgba(212,160,23,.4);transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.hcard-img{position:relative;height:176px;overflow:hidden;background:#08080f;display:flex;align-items:center;justify-content:center}
+.hcard-img img{width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .35s}
+.hcard:hover .hcard-img img{transform:scale(1.06)}
+.hero-num{position:absolute;top:.5rem;left:.5rem;background:rgba(0,0,0,.65);color:var(--dim);font-size:.7rem;padding:.12rem .42rem;border-radius:4px}
+.in-cart-mark{position:absolute;top:.5rem;right:.5rem;background:var(--green);color:#fff;font-size:.7rem;padding:.12rem .5rem;border-radius:4px;font-weight:700;display:none}
+.hcard-body{padding:.9rem;display:flex;flex-direction:column;flex:1}
+.hcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.4rem;margin-bottom:.45rem}
+.hcard-name{font-family:'Cinzel',serif;font-size:.93rem;color:var(--text);font-weight:600;letter-spacing:.3px;line-height:1.3}
+.price-tag{font-family:'Cinzel',serif;font-size:.88rem;color:var(--gold);white-space:nowrap;font-weight:700}
+.price-tag em{font-style:normal;font-size:.7rem;color:var(--dim)}
+.hcard-roles{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.55rem}
+.hcard-desc{font-size:.78rem;color:var(--dim);line-height:1.6;flex:1;margin-bottom:.9rem}
+.add-btn{display:block;width:100%;padding:.58rem;text-align:center;border-radius:var(--r);border:1px solid var(--gold);color:var(--gold);background:transparent;font-size:.83rem;font-weight:500;cursor:pointer;transition:all .22s;user-select:none;margin-top:auto}
+.add-btn:hover{background:rgba(212,160,23,.12)}
+.txt-in{display:none}
+
+/* ── INTERACTIVE RULES ── */
+#cpt:checked~#wrap .cart-panel{right:0}
+#cpt:checked~#wrap .cart-overlay{display:block}
+
+/* Role filters */
+#rf-carry:checked~#wrap    .hcard:not(.carry)    {display:none}
+#rf-support:checked~#wrap  .hcard:not(.support)  {display:none}
+#rf-init:checked~#wrap     .hcard:not(.initiator){display:none}
+#rf-nuker:checked~#wrap    .hcard:not(.nuker)    {display:none}
+
+/* Filter active highlight */
+#rf-all:checked~#wrap     .fb-all,
+#rf-carry:checked~#wrap   .fb-carry,
+#rf-support:checked~#wrap .fb-support,
+#rf-init:checked~#wrap    .fb-init,
+#rf-nuker:checked~#wrap   .fb-nuker
+{background:rgba(212,160,23,.13);border-color:var(--gold);color:var(--gold)}
+
+/* Sort by price */
+#rs-asc:checked~#wrap #card-1  {order:1}  #rs-asc:checked~#wrap #card-9  {order:2}
+#rs-asc:checked~#wrap #card-14 {order:3}  #rs-asc:checked~#wrap #card-7  {order:4}
+#rs-asc:checked~#wrap #card-26 {order:5}  #rs-asc:checked~#wrap #card-23 {order:6}
+#rs-asc:checked~#wrap #card-8  {order:7}  #rs-asc:checked~#wrap #card-22 {order:8}
+#rs-asc:checked~#wrap #card-2  {order:9}  #rs-asc:checked~#wrap #card-10 {order:10}
+#rs-asc:checked~#wrap #card-28 {order:11} #rs-asc:checked~#wrap #card-5  {order:12}
+#rs-asc:checked~#wrap #card-24 {order:13} #rs-asc:checked~#wrap #card-11 {order:14}
+#rs-asc:checked~#wrap #card-18 {order:15} #rs-asc:checked~#wrap #card-3  {order:16}
+#rs-asc:checked~#wrap #card-16 {order:17} #rs-asc:checked~#wrap #card-25 {order:18}
+#rs-asc:checked~#wrap #card-13 {order:19} #rs-asc:checked~#wrap #card-17 {order:20}
+#rs-asc:checked~#wrap #card-6  {order:21} #rs-asc:checked~#wrap #card-15 {order:22}
+#rs-asc:checked~#wrap #card-20 {order:23} #rs-asc:checked~#wrap #card-12 {order:24}
+#rs-asc:checked~#wrap #card-4  {order:25} #rs-asc:checked~#wrap #card-19 {order:26}
+#rs-asc:checked~#wrap #card-27 {order:27} #rs-asc:checked~#wrap #card-21 {order:28}
+#rs-asc:checked~#wrap #card-29 {order:29} #rs-asc:checked~#wrap #card-30 {order:30}
+
+#rs-desc:checked~#wrap #card-30 {order:1}  #rs-desc:checked~#wrap #card-29 {order:2}
+#rs-desc:checked~#wrap #card-21 {order:3}  #rs-desc:checked~#wrap #card-27 {order:4}
+#rs-desc:checked~#wrap #card-19 {order:5}  #rs-desc:checked~#wrap #card-4  {order:6}
+#rs-desc:checked~#wrap #card-12 {order:7}  #rs-desc:checked~#wrap #card-20 {order:8}
+#rs-desc:checked~#wrap #card-15 {order:9}  #rs-desc:checked~#wrap #card-6  {order:10}
+#rs-desc:checked~#wrap #card-17 {order:11} #rs-desc:checked~#wrap #card-13 {order:12}
+#rs-desc:checked~#wrap #card-25 {order:13} #rs-desc:checked~#wrap #card-16 {order:14}
+#rs-desc:checked~#wrap #card-3  {order:15} #rs-desc:checked~#wrap #card-18 {order:16}
+#rs-desc:checked~#wrap #card-11 {order:17} #rs-desc:checked~#wrap #card-24 {order:18}
+#rs-desc:checked~#wrap #card-5  {order:19} #rs-desc:checked~#wrap #card-28 {order:20}
+#rs-desc:checked~#wrap #card-10 {order:21} #rs-desc:checked~#wrap #card-2  {order:22}
+#rs-desc:checked~#wrap #card-22 {order:23} #rs-desc:checked~#wrap #card-8  {order:24}
+#rs-desc:checked~#wrap #card-23 {order:25} #rs-desc:checked~#wrap #card-26 {order:26}
+#rs-desc:checked~#wrap #card-7  {order:27} #rs-desc:checked~#wrap #card-14 {order:28}
+#rs-desc:checked~#wrap #card-9  {order:29} #rs-desc:checked~#wrap #card-1  {order:30}
+
+#rs-default:checked~#wrap .sb-def,
+#rs-asc:checked~#wrap     .sb-asc,
+#rs-desc:checked~#wrap    .sb-desc
+{background:rgba(74,158,255,.13);border-color:var(--blue);color:var(--blue)}
+
+/* Cart item visibility (30) */
+#c1:checked~#wrap  .ci-1 {display:flex} #c2:checked~#wrap  .ci-2 {display:flex}
+#c3:checked~#wrap  .ci-3 {display:flex} #c4:checked~#wrap  .ci-4 {display:flex}
+#c5:checked~#wrap  .ci-5 {display:flex} #c6:checked~#wrap  .ci-6 {display:flex}
+#c7:checked~#wrap  .ci-7 {display:flex} #c8:checked~#wrap  .ci-8 {display:flex}
+#c9:checked~#wrap  .ci-9 {display:flex} #c10:checked~#wrap .ci-10{display:flex}
+#c11:checked~#wrap .ci-11{display:flex} #c12:checked~#wrap .ci-12{display:flex}
+#c13:checked~#wrap .ci-13{display:flex} #c14:checked~#wrap .ci-14{display:flex}
+#c15:checked~#wrap .ci-15{display:flex} #c16:checked~#wrap .ci-16{display:flex}
+#c17:checked~#wrap .ci-17{display:flex} #c18:checked~#wrap .ci-18{display:flex}
+#c19:checked~#wrap .ci-19{display:flex} #c20:checked~#wrap .ci-20{display:flex}
+#c21:checked~#wrap .ci-21{display:flex} #c22:checked~#wrap .ci-22{display:flex}
+#c23:checked~#wrap .ci-23{display:flex} #c24:checked~#wrap .ci-24{display:flex}
+#c25:checked~#wrap .ci-25{display:flex} #c26:checked~#wrap .ci-26{display:flex}
+#c27:checked~#wrap .ci-27{display:flex} #c28:checked~#wrap .ci-28{display:flex}
+#c29:checked~#wrap .ci-29{display:flex} #c30:checked~#wrap .ci-30{display:flex}
+
+/* Cart empty: hide when any item checked */
+#c1:checked~#wrap .cart-empty,#c2:checked~#wrap .cart-empty,#c3:checked~#wrap .cart-empty,
+#c4:checked~#wrap .cart-empty,#c5:checked~#wrap .cart-empty,#c6:checked~#wrap .cart-empty,
+#c7:checked~#wrap .cart-empty,#c8:checked~#wrap .cart-empty,#c9:checked~#wrap .cart-empty,
+#c10:checked~#wrap .cart-empty,#c11:checked~#wrap .cart-empty,#c12:checked~#wrap .cart-empty,
+#c13:checked~#wrap .cart-empty,#c14:checked~#wrap .cart-empty,#c15:checked~#wrap .cart-empty,
+#c16:checked~#wrap .cart-empty,#c17:checked~#wrap .cart-empty,#c18:checked~#wrap .cart-empty,
+#c19:checked~#wrap .cart-empty,#c20:checked~#wrap .cart-empty,#c21:checked~#wrap .cart-empty,
+#c22:checked~#wrap .cart-empty,#c23:checked~#wrap .cart-empty,#c24:checked~#wrap .cart-empty,
+#c25:checked~#wrap .cart-empty,#c26:checked~#wrap .cart-empty,#c27:checked~#wrap .cart-empty,
+#c28:checked~#wrap .cart-empty,#c29:checked~#wrap .cart-empty,#c30:checked~#wrap .cart-empty
+{display:none}
+
+/* Card state when in cart (each hero: border + button style + text swap + badge) */
+#c1:checked~#wrap  #card-1  {border-color:var(--green)}
+#c1:checked~#wrap  #card-1  .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c1:checked~#wrap  #card-1  .txt-add{display:none}
+#c1:checked~#wrap  #card-1  .txt-in{display:inline}
+#c1:checked~#wrap  #card-1  .in-cart-mark{display:block}
+
+#c2:checked~#wrap  #card-2  {border-color:var(--green)}
+#c2:checked~#wrap  #card-2  .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c2:checked~#wrap  #card-2  .txt-add{display:none}
+#c2:checked~#wrap  #card-2  .txt-in{display:inline}
+#c2:checked~#wrap  #card-2  .in-cart-mark{display:block}
+
+#c3:checked~#wrap  #card-3  {border-color:var(--green)}
+#c3:checked~#wrap  #card-3  .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c3:checked~#wrap  #card-3  .txt-add{display:none}
+#c3:checked~#wrap  #card-3  .txt-in{display:inline}
+#c3:checked~#wrap  #card-3  .in-cart-mark{display:block}
+
+#c4:checked~#wrap  #card-4  {border-color:var(--green)}
+#c4:checked~#wrap  #card-4  .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c4:checked~#wrap  #card-4  .txt-add{display:none}
+#c4:checked~#wrap  #card-4  .txt-in{display:inline}
+#c4:checked~#wrap  #card-4  .in-cart-mark{display:block}
+
+#c5:checked~#wrap  #card-5  {border-color:var(--green)}
+#c5:checked~#wrap  #card-5  .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c5:checked~#wrap  #card-5  .txt-add{display:none}
+#c5:checked~#wrap  #card-5  .txt-in{display:inline}
+#c5:checked~#wrap  #card-5  .in-cart-mark{display:block}
+
+#c6:checked~#wrap  #card-6  {border-color:var(--green)}
+#c6:checked~#wrap  #card-6  .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c6:checked~#wrap  #card-6  .txt-add{display:none}
+#c6:checked~#wrap  #card-6  .txt-in{display:inline}
+#c6:checked~#wrap  #card-6  .in-cart-mark{display:block}
+
+#c7:checked~#wrap  #card-7  {border-color:var(--green)}
+#c7:checked~#wrap  #card-7  .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c7:checked~#wrap  #card-7  .txt-add{display:none}
+#c7:checked~#wrap  #card-7  .txt-in{display:inline}
+#c7:checked~#wrap  #card-7  .in-cart-mark{display:block}
+
+#c8:checked~#wrap  #card-8  {border-color:var(--green)}
+#c8:checked~#wrap  #card-8  .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c8:checked~#wrap  #card-8  .txt-add{display:none}
+#c8:checked~#wrap  #card-8  .txt-in{display:inline}
+#c8:checked~#wrap  #card-8  .in-cart-mark{display:block}
+
+#c9:checked~#wrap  #card-9  {border-color:var(--green)}
+#c9:checked~#wrap  #card-9  .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c9:checked~#wrap  #card-9  .txt-add{display:none}
+#c9:checked~#wrap  #card-9  .txt-in{display:inline}
+#c9:checked~#wrap  #card-9  .in-cart-mark{display:block}
+
+#c10:checked~#wrap #card-10 {border-color:var(--green)}
+#c10:checked~#wrap #card-10 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c10:checked~#wrap #card-10 .txt-add{display:none}
+#c10:checked~#wrap #card-10 .txt-in{display:inline}
+#c10:checked~#wrap #card-10 .in-cart-mark{display:block}
+
+#c11:checked~#wrap #card-11 {border-color:var(--green)}
+#c11:checked~#wrap #card-11 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c11:checked~#wrap #card-11 .txt-add{display:none}
+#c11:checked~#wrap #card-11 .txt-in{display:inline}
+#c11:checked~#wrap #card-11 .in-cart-mark{display:block}
+
+#c12:checked~#wrap #card-12 {border-color:var(--green)}
+#c12:checked~#wrap #card-12 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c12:checked~#wrap #card-12 .txt-add{display:none}
+#c12:checked~#wrap #card-12 .txt-in{display:inline}
+#c12:checked~#wrap #card-12 .in-cart-mark{display:block}
+
+#c13:checked~#wrap #card-13 {border-color:var(--green)}
+#c13:checked~#wrap #card-13 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c13:checked~#wrap #card-13 .txt-add{display:none}
+#c13:checked~#wrap #card-13 .txt-in{display:inline}
+#c13:checked~#wrap #card-13 .in-cart-mark{display:block}
+
+#c14:checked~#wrap #card-14 {border-color:var(--green)}
+#c14:checked~#wrap #card-14 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c14:checked~#wrap #card-14 .txt-add{display:none}
+#c14:checked~#wrap #card-14 .txt-in{display:inline}
+#c14:checked~#wrap #card-14 .in-cart-mark{display:block}
+
+#c15:checked~#wrap #card-15 {border-color:var(--green)}
+#c15:checked~#wrap #card-15 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c15:checked~#wrap #card-15 .txt-add{display:none}
+#c15:checked~#wrap #card-15 .txt-in{display:inline}
+#c15:checked~#wrap #card-15 .in-cart-mark{display:block}
+
+#c16:checked~#wrap #card-16 {border-color:var(--green)}
+#c16:checked~#wrap #card-16 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c16:checked~#wrap #card-16 .txt-add{display:none}
+#c16:checked~#wrap #card-16 .txt-in{display:inline}
+#c16:checked~#wrap #card-16 .in-cart-mark{display:block}
+
+#c17:checked~#wrap #card-17 {border-color:var(--green)}
+#c17:checked~#wrap #card-17 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c17:checked~#wrap #card-17 .txt-add{display:none}
+#c17:checked~#wrap #card-17 .txt-in{display:inline}
+#c17:checked~#wrap #card-17 .in-cart-mark{display:block}
+
+#c18:checked~#wrap #card-18 {border-color:var(--green)}
+#c18:checked~#wrap #card-18 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c18:checked~#wrap #card-18 .txt-add{display:none}
+#c18:checked~#wrap #card-18 .txt-in{display:inline}
+#c18:checked~#wrap #card-18 .in-cart-mark{display:block}
+
+#c19:checked~#wrap #card-19 {border-color:var(--green)}
+#c19:checked~#wrap #card-19 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c19:checked~#wrap #card-19 .txt-add{display:none}
+#c19:checked~#wrap #card-19 .txt-in{display:inline}
+#c19:checked~#wrap #card-19 .in-cart-mark{display:block}
+
+#c20:checked~#wrap #card-20 {border-color:var(--green)}
+#c20:checked~#wrap #card-20 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c20:checked~#wrap #card-20 .txt-add{display:none}
+#c20:checked~#wrap #card-20 .txt-in{display:inline}
+#c20:checked~#wrap #card-20 .in-cart-mark{display:block}
+
+#c21:checked~#wrap #card-21 {border-color:var(--green)}
+#c21:checked~#wrap #card-21 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c21:checked~#wrap #card-21 .txt-add{display:none}
+#c21:checked~#wrap #card-21 .txt-in{display:inline}
+#c21:checked~#wrap #card-21 .in-cart-mark{display:block}
+
+#c22:checked~#wrap #card-22 {border-color:var(--green)}
+#c22:checked~#wrap #card-22 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c22:checked~#wrap #card-22 .txt-add{display:none}
+#c22:checked~#wrap #card-22 .txt-in{display:inline}
+#c22:checked~#wrap #card-22 .in-cart-mark{display:block}
+
+#c23:checked~#wrap #card-23 {border-color:var(--green)}
+#c23:checked~#wrap #card-23 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c23:checked~#wrap #card-23 .txt-add{display:none}
+#c23:checked~#wrap #card-23 .txt-in{display:inline}
+#c23:checked~#wrap #card-23 .in-cart-mark{display:block}
+
+#c24:checked~#wrap #card-24 {border-color:var(--green)}
+#c24:checked~#wrap #card-24 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c24:checked~#wrap #card-24 .txt-add{display:none}
+#c24:checked~#wrap #card-24 .txt-in{display:inline}
+#c24:checked~#wrap #card-24 .in-cart-mark{display:block}
+
+#c25:checked~#wrap #card-25 {border-color:var(--green)}
+#c25:checked~#wrap #card-25 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c25:checked~#wrap #card-25 .txt-add{display:none}
+#c25:checked~#wrap #card-25 .txt-in{display:inline}
+#c25:checked~#wrap #card-25 .in-cart-mark{display:block}
+
+#c26:checked~#wrap #card-26 {border-color:var(--green)}
+#c26:checked~#wrap #card-26 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c26:checked~#wrap #card-26 .txt-add{display:none}
+#c26:checked~#wrap #card-26 .txt-in{display:inline}
+#c26:checked~#wrap #card-26 .in-cart-mark{display:block}
+
+#c27:checked~#wrap #card-27 {border-color:var(--green)}
+#c27:checked~#wrap #card-27 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c27:checked~#wrap #card-27 .txt-add{display:none}
+#c27:checked~#wrap #card-27 .txt-in{display:inline}
+#c27:checked~#wrap #card-27 .in-cart-mark{display:block}
+
+#c28:checked~#wrap #card-28 {border-color:var(--green)}
+#c28:checked~#wrap #card-28 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c28:checked~#wrap #card-28 .txt-add{display:none}
+#c28:checked~#wrap #card-28 .txt-in{display:inline}
+#c28:checked~#wrap #card-28 .in-cart-mark{display:block}
+
+#c29:checked~#wrap #card-29 {border-color:var(--green)}
+#c29:checked~#wrap #card-29 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c29:checked~#wrap #card-29 .txt-add{display:none}
+#c29:checked~#wrap #card-29 .txt-in{display:inline}
+#c29:checked~#wrap #card-29 .in-cart-mark{display:block}
+
+#c30:checked~#wrap #card-30 {border-color:var(--green)}
+#c30:checked~#wrap #card-30 .add-btn{background:var(--green);color:#fff;border-color:var(--green)}
+#c30:checked~#wrap #card-30 .txt-add{display:none}
+#c30:checked~#wrap #card-30 .txt-in{display:inline}
+#c30:checked~#wrap #card-30 .in-cart-mark{display:block}
+
+@media(max-width:900px){.hcard{flex:0 0 calc(50% - .63rem)}}
+@media(max-width:560px){.hcard{flex:0 0 100%}}
+
+/* ── MODAL ── */
+.modal{display:none;position:fixed;inset:0;z-index:500;overflow-y:auto}
+.modal:target{display:block}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.85);cursor:pointer;text-decoration:none;display:block}
+.modal-box{position:relative;z-index:1;background:var(--bg2);border:1px solid var(--border);border-radius:12px;width:calc(100% - 2rem);max-width:860px;margin:2rem auto 4rem;overflow:hidden}
+.modal-close{position:absolute;top:.9rem;right:1.1rem;font-size:2rem;color:var(--dim);text-decoration:none;line-height:1;z-index:2;transition:color .2s}
+.modal-close:hover{color:var(--gold)}
+.modal-top{display:flex;gap:1.5rem;padding:1.8rem;align-items:flex-start;flex-wrap:wrap}
+.modal-hero-img{width:220px;height:160px;object-fit:cover;object-position:top center;border-radius:8px;flex-shrink:0;background:var(--bg)}
+.modal-hero-meta{flex:1;min-width:220px}
+.modal-name{font-family:'Cinzel',serif;font-size:1.5rem;color:var(--gold);margin-bottom:.5rem}
+.modal-badges{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem}
+.modal-price-big{font-family:'Cinzel',serif;font-size:1.35rem;color:var(--gold-l);margin-bottom:1rem}
+.modal-price-big span{font-family:'Roboto',sans-serif;font-size:.82rem;color:var(--dim);font-weight:400}
+.mstats{display:grid;grid-template-columns:1fr 1fr;gap:.4rem .8rem;margin-bottom:1.2rem}
+.mstat{display:flex;justify-content:space-between;font-size:.82rem;padding:.32rem .6rem;background:var(--bg3);border-radius:6px}
+.mstat-l{color:var(--dim)}.mstat-v{color:var(--text);font-weight:500}
+.modal-buy-btn{display:inline-flex;align-items:center;justify-content:center;padding:.65rem 1.8rem;border-radius:var(--r);background:linear-gradient(135deg,var(--gold),var(--gold-l));color:#1a0d00;font-family:'Cinzel',serif;font-size:.88rem;font-weight:700;cursor:pointer;letter-spacing:.4px;user-select:none;transition:all .2s;border:none}
+.modal-buy-btn:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(212,160,23,.4)}
+.modal-buy-in{display:none}
+.modal-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;padding:0 1.8rem 1.8rem}
+.gcard{border-radius:8px;overflow:hidden;background:var(--bg);aspect-ratio:16/9;border:1px solid var(--border)}
+.gcard img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.gcard:nth-child(2) img{object-position:center center}
+.modal-content{padding:0 1.8rem 1.5rem}
+.modal-divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin-bottom:1.4rem}
+.modal-section-title{font-family:'Cinzel',serif;font-size:.98rem;color:var(--gold);margin-bottom:.7rem;letter-spacing:.5px}
+.modal-desc-text{color:var(--dim);font-size:.88rem;line-height:1.75;margin-bottom:1.4rem}
+.skill-list{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1.4rem}
+.skill-chip{padding:.28rem .8rem;border-radius:99px;border:1px solid rgba(74,158,255,.35);background:rgba(74,158,255,.08);color:var(--blue);font-size:.78rem}
+.reviews-wrap{padding:0 1.8rem 1.8rem}
+.review-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:1rem 1.1rem;margin-bottom:.7rem}
+.review-head{display:flex;align-items:center;gap:.75rem;margin-bottom:.55rem}
+.review-meta{flex:1}
+.review-uname{font-weight:600;font-size:.85rem;color:var(--text)}
+.review-stars{color:var(--gold);font-size:.82rem}
+.review-date{font-size:.75rem;color:var(--dim)}
+.review-text{font-size:.84rem;color:var(--dim);line-height:1.65}
+.hcard-link{position:absolute;inset:0;z-index:1;display:block}
+.details-link{display:block;text-align:center;font-size:.78rem;color:var(--dim);text-decoration:none;padding:.25rem;margin-bottom:.35rem;transition:color .2s}
+.details-link:hover{color:var(--gold)}
+/* cart state inside modals (bulk) */
+#c1:checked~#wrap #m1 .modal-buy-btn,#c2:checked~#wrap #m2 .modal-buy-btn,#c3:checked~#wrap #m3 .modal-buy-btn,#c4:checked~#wrap #m4 .modal-buy-btn,#c5:checked~#wrap #m5 .modal-buy-btn,#c6:checked~#wrap #m6 .modal-buy-btn,#c7:checked~#wrap #m7 .modal-buy-btn,#c8:checked~#wrap #m8 .modal-buy-btn,#c9:checked~#wrap #m9 .modal-buy-btn,#c10:checked~#wrap #m10 .modal-buy-btn,#c11:checked~#wrap #m11 .modal-buy-btn,#c12:checked~#wrap #m12 .modal-buy-btn,#c13:checked~#wrap #m13 .modal-buy-btn,#c14:checked~#wrap #m14 .modal-buy-btn,#c15:checked~#wrap #m15 .modal-buy-btn,#c16:checked~#wrap #m16 .modal-buy-btn,#c17:checked~#wrap #m17 .modal-buy-btn,#c18:checked~#wrap #m18 .modal-buy-btn,#c19:checked~#wrap #m19 .modal-buy-btn,#c20:checked~#wrap #m20 .modal-buy-btn,#c21:checked~#wrap #m21 .modal-buy-btn,#c22:checked~#wrap #m22 .modal-buy-btn,#c23:checked~#wrap #m23 .modal-buy-btn,#c24:checked~#wrap #m24 .modal-buy-btn,#c25:checked~#wrap #m25 .modal-buy-btn,#c26:checked~#wrap #m26 .modal-buy-btn,#c27:checked~#wrap #m27 .modal-buy-btn,#c28:checked~#wrap #m28 .modal-buy-btn,#c29:checked~#wrap #m29 .modal-buy-btn,#c30:checked~#wrap #m30 .modal-buy-btn{background:linear-gradient(135deg,var(--green),#5dc060)}
+#c1:checked~#wrap #m1 .modal-buy-add,#c2:checked~#wrap #m2 .modal-buy-add,#c3:checked~#wrap #m3 .modal-buy-add,#c4:checked~#wrap #m4 .modal-buy-add,#c5:checked~#wrap #m5 .modal-buy-add,#c6:checked~#wrap #m6 .modal-buy-add,#c7:checked~#wrap #m7 .modal-buy-add,#c8:checked~#wrap #m8 .modal-buy-add,#c9:checked~#wrap #m9 .modal-buy-add,#c10:checked~#wrap #m10 .modal-buy-add,#c11:checked~#wrap #m11 .modal-buy-add,#c12:checked~#wrap #m12 .modal-buy-add,#c13:checked~#wrap #m13 .modal-buy-add,#c14:checked~#wrap #m14 .modal-buy-add,#c15:checked~#wrap #m15 .modal-buy-add,#c16:checked~#wrap #m16 .modal-buy-add,#c17:checked~#wrap #m17 .modal-buy-add,#c18:checked~#wrap #m18 .modal-buy-add,#c19:checked~#wrap #m19 .modal-buy-add,#c20:checked~#wrap #m20 .modal-buy-add,#c21:checked~#wrap #m21 .modal-buy-add,#c22:checked~#wrap #m22 .modal-buy-add,#c23:checked~#wrap #m23 .modal-buy-add,#c24:checked~#wrap #m24 .modal-buy-add,#c25:checked~#wrap #m25 .modal-buy-add,#c26:checked~#wrap #m26 .modal-buy-add,#c27:checked~#wrap #m27 .modal-buy-add,#c28:checked~#wrap #m28 .modal-buy-add,#c29:checked~#wrap #m29 .modal-buy-add,#c30:checked~#wrap #m30 .modal-buy-add{display:none}
+#c1:checked~#wrap #m1 .modal-buy-in,#c2:checked~#wrap #m2 .modal-buy-in,#c3:checked~#wrap #m3 .modal-buy-in,#c4:checked~#wrap #m4 .modal-buy-in,#c5:checked~#wrap #m5 .modal-buy-in,#c6:checked~#wrap #m6 .modal-buy-in,#c7:checked~#wrap #m7 .modal-buy-in,#c8:checked~#wrap #m8 .modal-buy-in,#c9:checked~#wrap #m9 .modal-buy-in,#c10:checked~#wrap #m10 .modal-buy-in,#c11:checked~#wrap #m11 .modal-buy-in,#c12:checked~#wrap #m12 .modal-buy-in,#c13:checked~#wrap #m13 .modal-buy-in,#c14:checked~#wrap #m14 .modal-buy-in,#c15:checked~#wrap #m15 .modal-buy-in,#c16:checked~#wrap #m16 .modal-buy-in,#c17:checked~#wrap #m17 .modal-buy-in,#c18:checked~#wrap #m18 .modal-buy-in,#c19:checked~#wrap #m19 .modal-buy-in,#c20:checked~#wrap #m20 .modal-buy-in,#c21:checked~#wrap #m21 .modal-buy-in,#c22:checked~#wrap #m22 .modal-buy-in,#c23:checked~#wrap #m23 .modal-buy-in,#c24:checked~#wrap #m24 .modal-buy-in,#c25:checked~#wrap #m25 .modal-buy-in,#c26:checked~#wrap #m26 .modal-buy-in,#c27:checked~#wrap #m27 .modal-buy-in,#c28:checked~#wrap #m28 .modal-buy-in,#c29:checked~#wrap #m29 .modal-buy-in,#c30:checked~#wrap #m30 .modal-buy-in{display:inline}
+@media(max-width:600px){.modal-top{flex-direction:column}.modal-hero-img{width:100%;height:180px}.modal-gallery{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ── 30 CART CHECKBOXES (must be first in DOM for CSS counter) ── -->
+<input type="checkbox" id="c1"  class="ct"><input type="checkbox" id="c2"  class="ct">
+<input type="checkbox" id="c3"  class="ct"><input type="checkbox" id="c4"  class="ct">
+<input type="checkbox" id="c5"  class="ct"><input type="checkbox" id="c6"  class="ct">
+<input type="checkbox" id="c7"  class="ct"><input type="checkbox" id="c8"  class="ct">
+<input type="checkbox" id="c9"  class="ct"><input type="checkbox" id="c10" class="ct">
+<input type="checkbox" id="c11" class="ct"><input type="checkbox" id="c12" class="ct">
+<input type="checkbox" id="c13" class="ct"><input type="checkbox" id="c14" class="ct">
+<input type="checkbox" id="c15" class="ct"><input type="checkbox" id="c16" class="ct">
+<input type="checkbox" id="c17" class="ct"><input type="checkbox" id="c18" class="ct">
+<input type="checkbox" id="c19" class="ct"><input type="checkbox" id="c20" class="ct">
+<input type="checkbox" id="c21" class="ct"><input type="checkbox" id="c22" class="ct">
+<input type="checkbox" id="c23" class="ct"><input type="checkbox" id="c24" class="ct">
+<input type="checkbox" id="c25" class="ct"><input type="checkbox" id="c26" class="ct">
+<input type="checkbox" id="c27" class="ct"><input type="checkbox" id="c28" class="ct">
+<input type="checkbox" id="c29" class="ct"><input type="checkbox" id="c30" class="ct">
+
+<!-- Cart panel toggle -->
+<input type="checkbox" id="cpt" class="cpt">
+
+<!-- Role filter radios -->
+<input type="radio" name="rf" id="rf-all"     class="rf" checked>
+<input type="radio" name="rf" id="rf-carry"   class="rf">
+<input type="radio" name="rf" id="rf-support" class="rf">
+<input type="radio" name="rf" id="rf-init"    class="rf">
+<input type="radio" name="rf" id="rf-nuker"   class="rf">
+
+<!-- Sort radios -->
+<input type="radio" name="rs" id="rs-default" class="rs" checked>
+<input type="radio" name="rs" id="rs-asc"     class="rs">
+<input type="radio" name="rs" id="rs-desc"    class="rs">
+
+<!-- ── PAGE WRAPPER (sibling of all inputs above) ── -->
+<div id="wrap">
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">На<em>созвоне</em></a>
+    <ul class="nav-links">
+      <li><a href="index.html">О нас</a></li>
+      <li><a href="forum.html">Форум</a></li>
+      <li><a href="catalog.html" class="cur">Услуги</a></li>
+    </ul>
+    <label for="cpt" class="cart-toggle-btn">
+      🧾 Заявка <span class="cart-cnt"></span>
+    </label>
+  </div>
+</nav>
+
+<section class="page-hero">
+  <h1>Каталог услуг</h1>
+  <p>30 решений для клиентского сервиса: фильтруйте по задачам, сравнивайте пакеты и собирайте заявку на расчёт</p>
+</section>
+
+<div class="container" style="padding-bottom:4rem">
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <label for="rf-all"     class="fb fb-all">Все (30)</label>
+    <label for="rf-carry"   class="fb fb-carry">Входящие линии</label>
+    <label for="rf-support" class="fb fb-support">Поддержка</label>
+    <label for="rf-init"    class="fb fb-init">Продажи</label>
+    <label for="rf-nuker"   class="fb fb-nuker">Аналитика</label>
+    <span class="filter-sep"></span>
+    <label for="rs-default" class="fb sb-def">По умолчанию</label>
+    <label for="rs-asc"     class="fb sb-asc">↑ Дешевле</label>
+    <label for="rs-desc"    class="fb sb-desc">↓ Дороже</label>
+  </div>
+
+  <!-- CATALOG GRID -->
+  <div class="catalog-grid">
+
+    <div class="hcard carry" id="card-1">
+      <div class="hcard-img"><a href="#m1" class="hcard-link"></a><span class="hero-num">#1</span>
+        <img src="assets/service-01.svg" alt="Горячая линия Старт" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Горячая линия Старт</h3><span class="price-tag">от 25 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-blue">Входящие</span><span class="badge badge-gray">Старт</span></div>
+        <p class="hcard-desc">Базовая входящая линия для малого бизнеса: принимаем звонки, фиксируем обращения и передаём заявки вашей команде.</p>
+        <a href="#m1" class="details-link">Подробнее об услуге →</a>
+        <label for="c1" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard carry initiator" id="card-2">
+      <div class="hcard-img"><a href="#m2" class="hcard-link"></a><span class="hero-num">#2</span>
+        <img src="assets/service-02.svg" alt="Горячая линия Бизнес" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Горячая линия Бизнес</h3><span class="price-tag">от 45 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-blue">Входящие</span><span class="badge badge-red">Продажи</span></div>
+        <p class="hcard-desc">Расширенная линия с обработкой заявок, консультациями по продукту и передачей тёплых лидов в отдел продаж.</p>
+        <a href="#m2" class="details-link">Подробнее об услуге →</a>
+        <label for="c2" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard support nuker" id="card-3">
+      <div class="hcard-img"><a href="#m3" class="hcard-link"></a><span class="hero-num">#3</span>
+        <img src="assets/service-03.svg" alt="Техподдержка 1-я линия" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Техподдержка 1-я линия</h3><span class="price-tag">от 60 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-green">Поддержка</span><span class="badge badge-gold">Аналитика</span></div>
+        <p class="hcard-desc">Первая линия поддержки: классифицируем обращения, решаем типовые вопросы и эскалируем сложные случаи вашей команде.</p>
+        <a href="#m3" class="details-link">Подробнее об услуге →</a>
+        <label for="c3" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard support" id="card-4">
+      <div class="hcard-img"><a href="#m4" class="hcard-link"></a><span class="hero-num">#4</span>
+        <img src="assets/service-04.svg" alt="Техподдержка 24/7" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Техподдержка 24/7</h3><span class="price-tag">от 95 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-green">Поддержка</span><span class="badge badge-gray">24/7</span></div>
+        <p class="hcard-desc">Круглосуточная поддержка клиентов без ночных смен внутри вашей команды и без провалов в праздники.</p>
+        <a href="#m4" class="details-link">Подробнее об услуге →</a>
+        <label for="c4" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard initiator" id="card-5">
+      <div class="hcard-img"><a href="#m5" class="hcard-link"></a><span class="hero-num">#5</span>
+        <img src="assets/service-05.svg" alt="Холодные звонки" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Холодные звонки</h3><span class="price-tag">от 50 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-red">Продажи</span><span class="badge badge-green">Операторы</span></div>
+        <p class="hcard-desc">Исходящие звонки по вашей базе: проверяем интерес, назначаем встречи и передаём только целевые контакты.</p>
+        <a href="#m5" class="details-link">Подробнее об услуге →</a>
+        <label for="c5" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard initiator nuker" id="card-6">
+      <div class="hcard-img"><a href="#m6" class="hcard-link"></a><span class="hero-num">#6</span>
+        <img src="assets/service-06.svg" alt="Лидогенерация B2B" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Лидогенерация B2B</h3><span class="price-tag">от 80 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-red">Продажи</span><span class="badge badge-gold">Аналитика</span></div>
+        <p class="hcard-desc">Поиск и первичная квалификация B2B-лидов: от прозвона базы до передачи контактов с подтверждённым интересом.</p>
+        <a href="#m6" class="details-link">Подробнее об услуге →</a>
+        <label for="c6" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard carry initiator" id="card-7">
+      <div class="hcard-img"><a href="#m7" class="hcard-link"></a><span class="hero-num">#7</span>
+        <img src="assets/service-07.svg" alt="Обработка заявок" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Обработка заявок</h3><span class="price-tag">от 35 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-blue">Входящие</span><span class="badge badge-red">Продажи</span></div>
+        <p class="hcard-desc">Быстро связываемся с клиентами после заявки с сайта, уточняем детали и доводим обращение до следующего шага.</p>
+        <a href="#m7" class="details-link">Подробнее об услуге →</a>
+        <label for="c7" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard support carry" id="card-8">
+      <div class="hcard-img"><a href="#m8" class="hcard-link"></a><span class="hero-num">#8</span>
+        <img src="assets/service-08.svg" alt="Онлайн-чат и мессенджеры" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Онлайн-чат и мессенджеры</h3><span class="price-tag">от 40 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-green">Поддержка</span><span class="badge badge-blue">Входящие</span></div>
+        <p class="hcard-desc">Единая команда для сайта, Telegram, WhatsApp и других каналов: отвечаем быстро и в одном тоне бренда.</p>
+        <a href="#m8" class="details-link">Подробнее об услуге →</a>
+        <label for="c8" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard support" id="card-9">
+      <div class="hcard-img"><a href="#m9" class="hcard-link"></a><span class="hero-num">#9</span>
+        <img src="assets/service-09.svg" alt="Email-поддержка" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Email-поддержка</h3><span class="price-tag">от 30 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-green">Поддержка</span><span class="badge badge-gray">Email</span></div>
+        <p class="hcard-desc">Аккуратная обработка почты: сортируем обращения, отвечаем по шаблонам и поддерживаем порядок в ящике.</p>
+        <a href="#m9" class="details-link">Подробнее об услуге →</a>
+        <label for="c9" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard nuker" id="card-10">
+      <div class="hcard-img"><a href="#m10" class="hcard-link"></a><span class="hero-num">#10</span>
+        <img src="assets/service-10.svg" alt="Опросы NPS/CSI" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Опросы NPS/CSI</h3><span class="price-tag">от 45 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-gold">Аналитика</span><span class="badge badge-gray">Опросы</span></div>
+        <p class="hcard-desc">Проводим клиентские опросы, собираем оценки сервиса и превращаем обратную связь в понятные отчёты.</p>
+        <a href="#m10" class="details-link">Подробнее об услуге →</a>
+        <label for="c10" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard nuker" id="card-11">
+      <div class="hcard-img"><a href="#m11" class="hcard-link"></a><span class="hero-num">#11</span>
+        <img src="assets/service-01.svg" alt="Контроль качества QA" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Контроль качества QA</h3><span class="price-tag">от 55 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-gold">Аналитика</span><span class="badge badge-gray">QA</span></div>
+        <p class="hcard-desc">Проверяем разговоры операторов, оцениваем соблюдение скриптов и показываем, где теряется качество сервиса.</p>
+        <a href="#m11" class="details-link">Подробнее об услуге →</a>
+        <label for="c11" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard carry support" id="card-12">
+      <div class="hcard-img"><a href="#m12" class="hcard-link"></a><span class="hero-num">#12</span>
+        <img src="assets/service-02.svg" alt="Омниканальная линия" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Омниканальная линия</h3><span class="price-tag">от 90 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-blue">Входящие</span><span class="badge badge-green">Поддержка</span></div>
+        <p class="hcard-desc">Телефон, чат, email и мессенджеры в единой очереди, чтобы клиент не объяснял проблему заново в каждом канале.</p>
+        <a href="#m12" class="details-link">Подробнее об услуге →</a>
+        <label for="c12" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard carry initiator" id="card-13">
+      <div class="hcard-img"><a href="#m13" class="hcard-link"></a><span class="hero-num">#13</span>
+        <img src="assets/service-03.svg" alt="Приём заказов e-commerce" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Приём заказов e-commerce</h3><span class="price-tag">от 70 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-blue">Входящие</span><span class="badge badge-red">Продажи</span></div>
+        <p class="hcard-desc">Принимаем и подтверждаем заказы интернет-магазина, консультируем по доставке, оплате и наличию товаров.</p>
+        <a href="#m13" class="details-link">Подробнее об услуге →</a>
+        <label for="c13" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard carry" id="card-14">
+      <div class="hcard-img"><a href="#m14" class="hcard-link"></a><span class="hero-num">#14</span>
+        <img src="assets/service-04.svg" alt="Запись и подтверждение визитов" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Запись и подтверждение визитов</h3><span class="price-tag">от 32 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-blue">Входящие</span><span class="badge badge-gray">Расписание</span></div>
+        <p class="hcard-desc">Записываем клиентов на услуги, напоминаем о визитах и снижаем количество неявок.</p>
+        <a href="#m14" class="details-link">Подробнее об услуге →</a>
+        <label for="c14" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard carry support" id="card-15">
+      <div class="hcard-img"><a href="#m15" class="hcard-link"></a><span class="hero-num">#15</span>
+        <img src="assets/service-05.svg" alt="Диспетчерская 24/7" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Диспетчерская 24/7</h3><span class="price-tag">от 85 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-blue">Входящие</span><span class="badge badge-green">Поддержка</span></div>
+        <p class="hcard-desc">Круглосуточная диспетчерская для сервисов, доставок, объектов и аварийных заявок.</p>
+        <a href="#m15" class="details-link">Подробнее об услуге →</a>
+        <label for="c15" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard support nuker" id="card-16">
+      <div class="hcard-img"><a href="#m16" class="hcard-link"></a><span class="hero-num">#16</span>
+        <img src="assets/service-06.svg" alt="Back-office обращений" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Back-office обращений</h3><span class="price-tag">от 65 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-green">Поддержка</span><span class="badge badge-gold">Аналитика</span></div>
+        <p class="hcard-desc">Разбираем обращения после контакта с клиентом: статусы, карточки, документы, комментарии и задачи.</p>
+        <a href="#m16" class="details-link">Подробнее об услуге →</a>
+        <label for="c16" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard initiator" id="card-17">
+      <div class="hcard-img"><a href="#m17" class="hcard-link"></a><span class="hero-num">#17</span>
+        <img src="assets/service-07.svg" alt="Апселл и кросс-селл" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Апселл и кросс-селл</h3><span class="price-tag">от 75 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-red">Продажи</span><span class="badge badge-gray">Рост</span></div>
+        <p class="hcard-desc">Предлагаем клиентам дополнительные продукты и услуги в момент, когда интерес уже подтверждён.</p>
+        <a href="#m17" class="details-link">Подробнее об услуге →</a>
+        <label for="c17" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard initiator nuker" id="card-18">
+      <div class="hcard-img"><a href="#m18" class="hcard-link"></a><span class="hero-num">#18</span>
+        <img src="assets/service-08.svg" alt="Возврат клиентов" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Возврат клиентов</h3><span class="price-tag">от 58 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-red">Продажи</span><span class="badge badge-gold">Аналитика</span></div>
+        <p class="hcard-desc">Связываемся с клиентами, которые давно не покупали, выясняем причины ухода и возвращаем интерес к продукту.</p>
+        <a href="#m18" class="details-link">Подробнее об услуге →</a>
+        <label for="c18" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard support" id="card-19">
+      <div class="hcard-img"><a href="#m19" class="hcard-link"></a><span class="hero-num">#19</span>
+        <img src="assets/service-09.svg" alt="Поддержка SaaS" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Поддержка SaaS</h3><span class="price-tag">от 100 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-green">Поддержка</span><span class="badge badge-gray">SaaS</span></div>
+        <p class="hcard-desc">Специализированная поддержка цифровых продуктов: регистрация, доступы, оплаты, базовые ошибки и инструкции.</p>
+        <a href="#m19" class="details-link">Подробнее об услуге →</a>
+        <label for="c19" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard support carry" id="card-20">
+      <div class="hcard-img"><a href="#m20" class="hcard-link"></a><span class="hero-num">#20</span>
+        <img src="assets/service-10.svg" alt="Инцидентная линия" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Инцидентная линия</h3><span class="price-tag">от 88 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-green">Поддержка</span><span class="badge badge-blue">Входящие</span></div>
+        <p class="hcard-desc">Отдельный канал для срочных ситуаций: аварии, сбои, жалобы, претензии и критичные обращения.</p>
+        <a href="#m20" class="details-link">Подробнее об услуге →</a>
+        <label for="c20" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard nuker support" id="card-21">
+      <div class="hcard-img"><a href="#m21" class="hcard-link"></a><span class="hero-num">#21</span>
+        <img src="assets/service-01.svg" alt="Персональный менеджер" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Персональный менеджер</h3><span class="price-tag">от 120 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-gold">Аналитика</span><span class="badge badge-green">Поддержка</span></div>
+        <p class="hcard-desc">Выделенный менеджер проекта: следит за запуском, качеством, отчётами и регулярными улучшениями линии.</p>
+        <a href="#m21" class="details-link">Подробнее об услуге →</a>
+        <label for="c21" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard nuker" id="card-22">
+      <div class="hcard-img"><a href="#m22" class="hcard-link"></a><span class="hero-num">#22</span>
+        <img src="assets/service-02.svg" alt="База знаний и скрипты" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">База знаний и скрипты</h3><span class="price-tag">от 42 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-gold">Аналитика</span><span class="badge badge-gray">Скрипты</span></div>
+        <p class="hcard-desc">Готовим структуру базы знаний, скрипты операторов и ответы на типовые вопросы клиентов.</p>
+        <a href="#m22" class="details-link">Подробнее об услуге →</a>
+        <label for="c22" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard carry" id="card-23">
+      <div class="hcard-img"><a href="#m23" class="hcard-link"></a><span class="hero-num">#23</span>
+        <img src="assets/service-03.svg" alt="IVR и голосовое меню" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">IVR и голосовое меню</h3><span class="price-tag">от 38 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-blue">Входящие</span><span class="badge badge-gray">Телефония</span></div>
+        <p class="hcard-desc">Проектируем голосовое меню, чтобы клиент быстрее попадал к нужному оператору или отделу.</p>
+        <a href="#m23" class="details-link">Подробнее об услуге →</a>
+        <label for="c23" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard carry support" id="card-24">
+      <div class="hcard-img"><a href="#m24" class="hcard-link"></a><span class="hero-num">#24</span>
+        <img src="assets/service-04.svg" alt="Запуск проекта за 5 дней" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Запуск проекта за 5 дней</h3><span class="price-tag">от 52 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-blue">Входящие</span><span class="badge badge-green">Поддержка</span></div>
+        <p class="hcard-desc">Экспресс-пакет для быстрого старта линии, когда скрипты и FAQ уже готовы.</p>
+        <a href="#m24" class="details-link">Подробнее об услуге →</a>
+        <label for="c24" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard carry initiator" id="card-25">
+      <div class="hcard-img"><a href="#m25" class="hcard-link"></a><span class="hero-num">#25</span>
+        <img src="assets/service-05.svg" alt="Сезонное усиление" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Сезонное усиление</h3><span class="price-tag">от 68 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-blue">Входящие</span><span class="badge badge-red">Продажи</span></div>
+        <p class="hcard-desc">Добавляем операторов на время распродаж, праздников, рекламных кампаний и других пиковых периодов.</p>
+        <a href="#m25" class="details-link">Подробнее об услуге →</a>
+        <label for="c25" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard support" id="card-26">
+      <div class="hcard-img"><a href="#m26" class="hcard-link"></a><span class="hero-num">#26</span>
+        <img src="assets/service-06.svg" alt="Модерация обращений" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Модерация обращений</h3><span class="price-tag">от 36 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-green">Поддержка</span><span class="badge badge-gray">Модерация</span></div>
+        <p class="hcard-desc">Сортируем поток обращений, отделяем целевые заявки от спама и направляем клиента в правильный сценарий.</p>
+        <a href="#m26" class="details-link">Подробнее об услуге →</a>
+        <label for="c26" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard nuker" id="card-27">
+      <div class="hcard-img"><a href="#m27" class="hcard-link"></a><span class="hero-num">#27</span>
+        <img src="assets/service-07.svg" alt="Интеграция CRM и телефонии" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Интеграция CRM и телефонии</h3><span class="price-tag">от 110 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-gold">Аналитика</span><span class="badge badge-gray">Интеграция</span></div>
+        <p class="hcard-desc">Настраиваем связку телефонии, CRM, форм и отчётности, чтобы обращения не терялись между системами.</p>
+        <a href="#m27" class="details-link">Подробнее об услуге →</a>
+        <label for="c27" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard nuker" id="card-28">
+      <div class="hcard-img"><a href="#m28" class="hcard-link"></a><span class="hero-num">#28</span>
+        <img src="assets/service-08.svg" alt="Отчёты в реальном времени" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Отчёты в реальном времени</h3><span class="price-tag">от 48 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-gold">Аналитика</span><span class="badge badge-gray">Дашборд</span></div>
+        <p class="hcard-desc">Дашборды по обращениям, SLA, причинам звонков, конверсии и качеству работы операторов.</p>
+        <a href="#m28" class="details-link">Подробнее об услуге →</a>
+        <label for="c28" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard support carry" id="card-29">
+      <div class="hcard-img"><a href="#m29" class="hcard-link"></a><span class="hero-num">#29</span>
+        <img src="assets/service-09.svg" alt="VIP-поддержка клиентов" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">VIP-поддержка клиентов</h3><span class="price-tag">от 125 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-green">Поддержка</span><span class="badge badge-blue">Входящие</span></div>
+        <p class="hcard-desc">Отдельная линия для ключевых клиентов с приоритетом, персональными сценариями и повышенным контролем качества.</p>
+        <a href="#m29" class="details-link">Подробнее об услуге →</a>
+        <label for="c29" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+    <div class="hcard carry support initiator nuker" id="card-30">
+      <div class="hcard-img"><a href="#m30" class="hcard-link"></a><span class="hero-num">#30</span>
+        <img src="assets/service-10.svg" alt="Enterprise контакт-центр" loading="lazy">
+        <span class="in-cart-mark">✓ Выбрано</span></div>
+      <div class="hcard-body">
+        <div class="hcard-top"><h3 class="hcard-name">Enterprise контакт-центр</h3><span class="price-tag">от 180 000 <em>₽/мес</em></span></div>
+        <div class="hcard-roles"><span class="badge badge-green">Поддержка</span><span class="badge badge-gold">Enterprise</span></div>
+        <p class="hcard-desc">Комплексное решение для больших проектов: выделенная команда, омниканальность, SLA, QA и управленческая отчётность.</p>
+        <a href="#m30" class="details-link">Подробнее об услуге →</a>
+        <label for="c30" class="add-btn" style="position:relative;z-index:2"><span class="txt-add">+ В заявку</span><span class="txt-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+
+  </div><!-- /catalog-grid -->
+</div><!-- /container -->
+
+<!-- CART OVERLAY -->
+<label for="cpt" class="cart-overlay"></label>
+
+<!-- CART PANEL -->
+<div class="cart-panel">
+  <div class="cart-head">
+    <h2>🧾 Выбранные услуги <span class="cart-cnt"></span></h2>
+    <label for="cpt" class="close-cart">×</label>
+  </div>
+
+  <div class="cart-items">
+    <div class="cart-empty">
+      <span class="cart-empty-icon">🧾</span>
+      <span>Заявка пока пуста</span>
+      <span style="font-size:.8rem">Добавьте услуги из каталога</span>
+    </div>
+
+    <div class="ci ci-1">
+      <img src="assets/service-01.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Горячая линия Старт</div><div class="ci-price">от 25 000 ₽/мес</div></div>
+      <label for="c1" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-2">
+      <img src="assets/service-02.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Горячая линия Бизнес</div><div class="ci-price">от 45 000 ₽/мес</div></div>
+      <label for="c2" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-3">
+      <img src="assets/service-03.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Техподдержка 1-я линия</div><div class="ci-price">от 60 000 ₽/мес</div></div>
+      <label for="c3" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-4">
+      <img src="assets/service-04.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Техподдержка 24/7</div><div class="ci-price">от 95 000 ₽/мес</div></div>
+      <label for="c4" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-5">
+      <img src="assets/service-05.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Холодные звонки</div><div class="ci-price">от 50 000 ₽/мес</div></div>
+      <label for="c5" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-6">
+      <img src="assets/service-06.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Лидогенерация B2B</div><div class="ci-price">от 80 000 ₽/мес</div></div>
+      <label for="c6" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-7">
+      <img src="assets/service-07.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Обработка заявок</div><div class="ci-price">от 35 000 ₽/мес</div></div>
+      <label for="c7" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-8">
+      <img src="assets/service-08.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Онлайн-чат и мессенджеры</div><div class="ci-price">от 40 000 ₽/мес</div></div>
+      <label for="c8" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-9">
+      <img src="assets/service-09.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Email-поддержка</div><div class="ci-price">от 30 000 ₽/мес</div></div>
+      <label for="c9" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-10">
+      <img src="assets/service-10.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Опросы NPS/CSI</div><div class="ci-price">от 45 000 ₽/мес</div></div>
+      <label for="c10" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-11">
+      <img src="assets/service-01.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Контроль качества QA</div><div class="ci-price">от 55 000 ₽/мес</div></div>
+      <label for="c11" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-12">
+      <img src="assets/service-02.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Омниканальная линия</div><div class="ci-price">от 90 000 ₽/мес</div></div>
+      <label for="c12" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-13">
+      <img src="assets/service-03.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Приём заказов e-commerce</div><div class="ci-price">от 70 000 ₽/мес</div></div>
+      <label for="c13" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-14">
+      <img src="assets/service-04.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Запись и подтверждение визитов</div><div class="ci-price">от 32 000 ₽/мес</div></div>
+      <label for="c14" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-15">
+      <img src="assets/service-05.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Диспетчерская 24/7</div><div class="ci-price">от 85 000 ₽/мес</div></div>
+      <label for="c15" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-16">
+      <img src="assets/service-06.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Back-office обращений</div><div class="ci-price">от 65 000 ₽/мес</div></div>
+      <label for="c16" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-17">
+      <img src="assets/service-07.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Апселл и кросс-селл</div><div class="ci-price">от 75 000 ₽/мес</div></div>
+      <label for="c17" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-18">
+      <img src="assets/service-08.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Возврат клиентов</div><div class="ci-price">от 58 000 ₽/мес</div></div>
+      <label for="c18" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-19">
+      <img src="assets/service-09.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Поддержка SaaS</div><div class="ci-price">от 100 000 ₽/мес</div></div>
+      <label for="c19" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-20">
+      <img src="assets/service-10.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Инцидентная линия</div><div class="ci-price">от 88 000 ₽/мес</div></div>
+      <label for="c20" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-21">
+      <img src="assets/service-01.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Персональный менеджер</div><div class="ci-price">от 120 000 ₽/мес</div></div>
+      <label for="c21" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-22">
+      <img src="assets/service-02.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">База знаний и скрипты</div><div class="ci-price">от 42 000 ₽/мес</div></div>
+      <label for="c22" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-23">
+      <img src="assets/service-03.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">IVR и голосовое меню</div><div class="ci-price">от 38 000 ₽/мес</div></div>
+      <label for="c23" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-24">
+      <img src="assets/service-04.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Запуск проекта за 5 дней</div><div class="ci-price">от 52 000 ₽/мес</div></div>
+      <label for="c24" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-25">
+      <img src="assets/service-05.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Сезонное усиление</div><div class="ci-price">от 68 000 ₽/мес</div></div>
+      <label for="c25" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-26">
+      <img src="assets/service-06.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Модерация обращений</div><div class="ci-price">от 36 000 ₽/мес</div></div>
+      <label for="c26" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-27">
+      <img src="assets/service-07.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Интеграция CRM и телефонии</div><div class="ci-price">от 110 000 ₽/мес</div></div>
+      <label for="c27" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-28">
+      <img src="assets/service-08.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Отчёты в реальном времени</div><div class="ci-price">от 48 000 ₽/мес</div></div>
+      <label for="c28" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-29">
+      <img src="assets/service-09.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">VIP-поддержка клиентов</div><div class="ci-price">от 125 000 ₽/мес</div></div>
+      <label for="c29" class="ci-remove" title="Убрать">×</label>
+    </div>
+    <div class="ci ci-30">
+      <img src="assets/service-10.svg" class="ci-img" alt="">
+      <div class="ci-info"><div class="ci-name">Enterprise контакт-центр</div><div class="ci-price">от 180 000 ₽/мес</div></div>
+      <label for="c30" class="ci-remove" title="Убрать">×</label>
+    </div>
+  </div><!-- /cart-items -->
+
+  <div class="cart-foot">
+    <p style="font-size:.8rem;color:var(--dim);margin-bottom:.8rem;text-align:center">Менеджер уточнит задачу и подготовит точный расчёт</p>
+    <a href="auth.html#dashboard-panel" class="cart-checkout">Получить расчёт →</a>
+  </div>
+</div><!-- /cart-panel -->
+
+<footer class="footer">
+  <strong>На созвоне</strong> © 2020–2026 — аутсорсинговый контакт-центр
+</footer>
+
+
+<!-- ══════════════ MODALS ══════════════ -->
+
+<!-- M1: Горячая линия Старт -->
+<div id="m1" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-01.svg" class="modal-hero-img" alt="Горячая линия Старт">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Горячая линия Старт</div>
+        <div class="modal-badges"><span class="badge badge-blue">Входящие</span><span class="badge badge-gray">Старт</span></div>
+        <div class="modal-price-big">от 25 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Телефон</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Рабочие часы</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">3–5 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c1" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-01.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-05.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-08.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Пакет подходит, когда нужно быстро дать клиентам единый номер и не пропускать обращения в рабочее время. Мы готовим короткий скрипт, обучаем операторов, принимаем звонки, заносим заявки в таблицу или CRM и ежедневно отправляем сводку.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Приём входящих</span>
+        <span class="skill-chip">Базовый скрипт</span>
+        <span class="skill-chip">Ежедневный отчёт</span>
+        <span class="skill-chip">Записи звонков</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M2: Горячая линия Бизнес -->
+<div id="m2" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-02.svg" class="modal-hero-img" alt="Горячая линия Бизнес">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Горячая линия Бизнес</div>
+        <div class="modal-badges"><span class="badge badge-blue">Входящие</span><span class="badge badge-red">Продажи</span></div>
+        <div class="modal-price-big">от 45 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Телефон + CRM</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">7 дней в неделю</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">5 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c2" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-02.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-06.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-09.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Операторы отвечают по согласованной базе знаний, квалифицируют запросы, помогают выбрать продукт и передают горячие обращения ответственным менеджерам. Пакет рассчитан на стабильный поток звонков и регулярную аналитику по причинам обращений.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Квалификация лидов</span>
+        <span class="skill-chip">FAQ и скрипты</span>
+        <span class="skill-chip">Интеграция с CRM</span>
+        <span class="skill-chip">Еженедельная аналитика</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M3: Техподдержка 1-я линия -->
+<div id="m3" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-03.svg" class="modal-hero-img" alt="Техподдержка 1-я линия">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Техподдержка 1-я линия</div>
+        <div class="modal-badges"><span class="badge badge-green">Поддержка</span><span class="badge badge-gold">Аналитика</span></div>
+        <div class="modal-price-big">от 60 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Телефон, чат, email</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">По базе знаний</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">5–7 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c3" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-03.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-07.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-10.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Мы берём на себя первичный контакт с пользователями: проверяем инструкции, собираем данные по проблеме, создаём тикеты и передаём их на вторую линию с понятным описанием. Это снижает нагрузку на инженеров и ускоряет реакцию для клиентов.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Тикеты и статусы</span>
+        <span class="skill-chip">Эскалация</span>
+        <span class="skill-chip">База знаний</span>
+        <span class="skill-chip">SLA по ответам</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M4: Техподдержка 24/7 -->
+<div id="m4" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-04.svg" class="modal-hero-img" alt="Техподдержка 24/7">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Техподдержка 24/7</div>
+        <div class="modal-badges"><span class="badge badge-green">Поддержка</span><span class="badge badge-gray">24/7</span></div>
+        <div class="modal-price-big">от 95 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Все каналы</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Круглосуточно</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">7–10 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c4" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-04.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-08.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-01.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Пакет закрывает обращения в любое время суток. Мы настраиваем смены, дежурные сценарии, приоритеты инцидентов и регламент срочной эскалации, чтобы критичные вопросы доходили до ответственных людей сразу.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Ночные смены</span>
+        <span class="skill-chip">Приоритеты инцидентов</span>
+        <span class="skill-chip">Дежурные сценарии</span>
+        <span class="skill-chip">Контроль SLA</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M5: Холодные звонки -->
+<div id="m5" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-05.svg" class="modal-hero-img" alt="Холодные звонки">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Холодные звонки</div>
+        <div class="modal-badges"><span class="badge badge-red">Продажи</span><span class="badge badge-green">Операторы</span></div>
+        <div class="modal-price-big">от 50 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Телефон</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Исходящие</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">4–6 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c5" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-05.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-09.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-02.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Команда работает по согласованному скрипту, аккуратно обрабатывает возражения, отмечает статусы контактов и передаёт менеджерам лиды с понятной историей разговора. Подходит для проверки гипотез и регулярного пополнения воронки.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Скрипт продаж</span>
+        <span class="skill-chip">Статусы базы</span>
+        <span class="skill-chip">Назначение встреч</span>
+        <span class="skill-chip">Отчёт по конверсии</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M6: Лидогенерация B2B -->
+<div id="m6" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-06.svg" class="modal-hero-img" alt="Лидогенерация B2B">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Лидогенерация B2B</div>
+        <div class="modal-badges"><span class="badge badge-red">Продажи</span><span class="badge badge-gold">Аналитика</span></div>
+        <div class="modal-price-big">от 80 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Телефон + email</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">B2B</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">7 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c6" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-06.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-10.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-03.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Мы помогаем проверить рынок, найти лиц принимающих решения, квалифицировать потребность и передать отделу продаж контакты, с которыми уже можно говорить предметно. Отдельно фиксируем причины отказов и сегменты с лучшей конверсией.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Квалификация ICP</span>
+        <span class="skill-chip">Поиск ЛПР</span>
+        <span class="skill-chip">Передача лидов</span>
+        <span class="skill-chip">Анализ отказов</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M7: Обработка заявок -->
+<div id="m7" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-07.svg" class="modal-hero-img" alt="Обработка заявок">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Обработка заявок</div>
+        <div class="modal-badges"><span class="badge badge-blue">Входящие</span><span class="badge badge-red">Продажи</span></div>
+        <div class="modal-price-big">от 35 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Звонки + CRM</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">По заявкам</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">3 дня</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c7" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-07.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-01.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-04.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Пакет помогает не терять лиды после формы, рекламы или маркетплейса. Оператор перезванивает по регламенту, уточняет потребность, заносит результат в CRM и передаёт заявку менеджеру или сразу подтверждает заказ.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Перезвон по SLA</span>
+        <span class="skill-chip">Уточнение деталей</span>
+        <span class="skill-chip">CRM-статусы</span>
+        <span class="skill-chip">Передача менеджеру</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M8: Онлайн-чат и мессенджеры -->
+<div id="m8" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-08.svg" class="modal-hero-img" alt="Онлайн-чат и мессенджеры">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Онлайн-чат и мессенджеры</div>
+        <div class="modal-badges"><span class="badge badge-green">Поддержка</span><span class="badge badge-blue">Входящие</span></div>
+        <div class="modal-price-big">от 40 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Чат и мессенджеры</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Омниканал</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">4–7 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c8" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-08.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-02.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-05.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Мы подключаем операторов к вашим чатам, готовим шаблоны ответов, ведём диалоги по базе знаний и передаём сложные обращения ответственным специалистам. Клиент получает быстрый ответ без ожидания звонка.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Шаблоны ответов</span>
+        <span class="skill-chip">Единый тон</span>
+        <span class="skill-chip">Передача заявок</span>
+        <span class="skill-chip">Статистика диалогов</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M9: Email-поддержка -->
+<div id="m9" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-09.svg" class="modal-hero-img" alt="Email-поддержка">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Email-поддержка</div>
+        <div class="modal-badges"><span class="badge badge-green">Поддержка</span><span class="badge badge-gray">Email</span></div>
+        <div class="modal-price-big">от 30 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Email</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Асинхронно</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">3–5 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c9" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-09.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-03.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-06.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Операторы разбирают входящие письма, распределяют темы, отвечают на типовые вопросы и передают сложные случаи дальше. Подходит компаниям, где почта остаётся важным каналом клиентского сервиса.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Сортировка писем</span>
+        <span class="skill-chip">Шаблоны</span>
+        <span class="skill-chip">Передача задач</span>
+        <span class="skill-chip">Отчёт по темам</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M10: Опросы NPS/CSI -->
+<div id="m10" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-10.svg" class="modal-hero-img" alt="Опросы NPS/CSI">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Опросы NPS/CSI</div>
+        <div class="modal-badges"><span class="badge badge-gold">Аналитика</span><span class="badge badge-gray">Опросы</span></div>
+        <div class="modal-price-big">от 45 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Звонки, email, чат</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Опросы</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">5 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c10" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-10.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-04.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-07.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Мы обзваниваем клиентов или отправляем сообщения, фиксируем оценки, комментарии и причины недовольства. На выходе вы получаете не просто цифру NPS, а список тем, которые реально влияют на клиентский опыт.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Анкета</span>
+        <span class="skill-chip">Сбор оценок</span>
+        <span class="skill-chip">Темы негатива</span>
+        <span class="skill-chip">Итоговый отчёт</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M11: Контроль качества QA -->
+<div id="m11" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-01.svg" class="modal-hero-img" alt="Контроль качества QA">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Контроль качества QA</div>
+        <div class="modal-badges"><span class="badge badge-gold">Аналитика</span><span class="badge badge-gray">QA</span></div>
+        <div class="modal-price-big">от 55 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Записи звонков</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Аудит</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">5–7 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c11" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-01.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-05.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-08.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">QA-специалисты слушают записи, оценивают диалоги по чек-листу, отмечают ошибки и формируют рекомендации. Услуга полезна как для нашей линии, так и для внутренних операторов клиента.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Чек-лист качества</span>
+        <span class="skill-chip">Прослушка</span>
+        <span class="skill-chip">Разбор ошибок</span>
+        <span class="skill-chip">Рекомендации</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M12: Омниканальная линия -->
+<div id="m12" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-02.svg" class="modal-hero-img" alt="Омниканальная линия">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Омниканальная линия</div>
+        <div class="modal-badges"><span class="badge badge-blue">Входящие</span><span class="badge badge-green">Поддержка</span></div>
+        <div class="modal-price-big">от 90 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Все каналы</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Единая очередь</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">7–10 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c12" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-02.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-06.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-09.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Мы объединяем каналы обращения в один процесс: оператор видит историю клиента, фиксирует результат и не теряет контекст между звонком, письмом и чатом. Это основа зрелого клиентского сервиса.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">История клиента</span>
+        <span class="skill-chip">Единые статусы</span>
+        <span class="skill-chip">Общие скрипты</span>
+        <span class="skill-chip">Сводная аналитика</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M13: Приём заказов e-commerce -->
+<div id="m13" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-03.svg" class="modal-hero-img" alt="Приём заказов e-commerce">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Приём заказов e-commerce</div>
+        <div class="modal-badges"><span class="badge badge-blue">Входящие</span><span class="badge badge-red">Продажи</span></div>
+        <div class="modal-price-big">от 70 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Телефон + чат</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">E-commerce</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">5 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c13" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-03.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-07.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-10.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Операторы помогают покупателю оформить заказ, уточняют адрес и способ оплаты, подтверждают доставку и передают изменения в вашу систему. Пакет особенно полезен в периоды распродаж и сезонных пиков.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Подтверждение заказов</span>
+        <span class="skill-chip">Консультации</span>
+        <span class="skill-chip">Доставка и оплата</span>
+        <span class="skill-chip">CRM-обновления</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M14: Запись и подтверждение визитов -->
+<div id="m14" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-04.svg" class="modal-hero-img" alt="Запись и подтверждение визитов">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Запись и подтверждение визитов</div>
+        <div class="modal-badges"><span class="badge badge-blue">Входящие</span><span class="badge badge-gray">Расписание</span></div>
+        <div class="modal-price-big">от 32 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Звонки + календарь</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Расписание</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">3–5 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c14" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-04.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-08.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-01.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Подходит клиникам, салонам, сервисным центрам и образовательным проектам. Оператор согласует удобное время, вносит запись в календарь, напоминает о визите и помогает перенести слот при необходимости.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Запись клиентов</span>
+        <span class="skill-chip">Напоминания</span>
+        <span class="skill-chip">Переносы</span>
+        <span class="skill-chip">Сводка по слотам</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M15: Диспетчерская 24/7 -->
+<div id="m15" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-05.svg" class="modal-hero-img" alt="Диспетчерская 24/7">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Диспетчерская 24/7</div>
+        <div class="modal-badges"><span class="badge badge-blue">Входящие</span><span class="badge badge-green">Поддержка</span></div>
+        <div class="modal-price-big">от 85 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Телефон</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Диспетчеризация</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">7 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c15" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-05.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-09.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-02.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Мы принимаем обращения, классифицируем срочность, передаём заявки исполнителям и контролируем закрытие по статусам. Клиент всегда дозванивается, а команда получает уже структурированную задачу.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Приём заявок</span>
+        <span class="skill-chip">Приоритеты</span>
+        <span class="skill-chip">Передача исполнителю</span>
+        <span class="skill-chip">Контроль статусов</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M16: Back-office обращений -->
+<div id="m16" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-06.svg" class="modal-hero-img" alt="Back-office обращений">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Back-office обращений</div>
+        <div class="modal-badges"><span class="badge badge-green">Поддержка</span><span class="badge badge-gold">Аналитика</span></div>
+        <div class="modal-price-big">от 65 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">CRM и таблицы</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Операционный процесс</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">5–7 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c16" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-06.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-10.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-03.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Back-office освобождает операторов и менеджеров от ручной рутины. Мы обновляем карточки клиентов, проверяем данные, переносим информацию между системами и готовим отчёты по обработке.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Обновление карточек</span>
+        <span class="skill-chip">Проверка данных</span>
+        <span class="skill-chip">Перенос статусов</span>
+        <span class="skill-chip">Операционные отчёты</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M17: Апселл и кросс-селл -->
+<div id="m17" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-07.svg" class="modal-hero-img" alt="Апселл и кросс-селл">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Апселл и кросс-селл</div>
+        <div class="modal-badges"><span class="badge badge-red">Продажи</span><span class="badge badge-gray">Рост</span></div>
+        <div class="modal-price-big">от 75 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Телефон + CRM</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Текущая база</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">5–7 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c17" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-07.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-01.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-04.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Операторы работают с текущей базой клиентов, аккуратно предлагают релевантные дополнения и фиксируют причины отказов. Сценарии согласуются заранее, чтобы продажи не вредили клиентскому опыту.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Сегментация</span>
+        <span class="skill-chip">Скрипт допродажи</span>
+        <span class="skill-chip">Фиксация отказов</span>
+        <span class="skill-chip">Отчёт по выручке</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M18: Возврат клиентов -->
+<div id="m18" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-08.svg" class="modal-hero-img" alt="Возврат клиентов">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Возврат клиентов</div>
+        <div class="modal-badges"><span class="badge badge-red">Продажи</span><span class="badge badge-gold">Аналитика</span></div>
+        <div class="modal-price-big">от 58 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Телефон</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Win-back</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">5 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c18" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-08.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-02.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-05.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Мы деликатно прозваниваем базу, собираем обратную связь, предлагаем персональные условия и отмечаем клиентов, которых стоит вернуть через отдельную кампанию. Вы получаете и лиды, и причины оттока.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Сегменты оттока</span>
+        <span class="skill-chip">Сбор причин</span>
+        <span class="skill-chip">Персональные офферы</span>
+        <span class="skill-chip">Передача лидов</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M19: Поддержка SaaS -->
+<div id="m19" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-09.svg" class="modal-hero-img" alt="Поддержка SaaS">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Поддержка SaaS</div>
+        <div class="modal-badges"><span class="badge badge-green">Поддержка</span><span class="badge badge-gray">SaaS</span></div>
+        <div class="modal-price-big">от 100 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Чат, email, тикеты</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">SaaS</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">7–10 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c19" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-09.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-03.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-06.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Операторы работают по базе знаний продукта, помогают пользователям пройти типовые сценарии, собирают технические данные и создают тикеты для команды разработки. Это снижает шум и ускоряет реакцию на реальные проблемы.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">База знаний</span>
+        <span class="skill-chip">Тикеты</span>
+        <span class="skill-chip">Данные для 2-й линии</span>
+        <span class="skill-chip">Статусы инцидентов</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M20: Инцидентная линия -->
+<div id="m20" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-10.svg" class="modal-hero-img" alt="Инцидентная линия">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Инцидентная линия</div>
+        <div class="modal-badges"><span class="badge badge-green">Поддержка</span><span class="badge badge-blue">Входящие</span></div>
+        <div class="modal-price-big">от 88 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Телефон + мессенджеры</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Инциденты</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">5–7 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c20" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-10.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-04.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-07.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Мы настраиваем приоритеты, шаблоны уточняющих вопросов и цепочку уведомлений. Оператор не просто принимает жалобу, а быстро собирает данные и передаёт инцидент тем, кто может решить его без задержки.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Приоритеты</span>
+        <span class="skill-chip">Срочная эскалация</span>
+        <span class="skill-chip">Шаблоны вопросов</span>
+        <span class="skill-chip">Лог инцидентов</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M21: Персональный менеджер -->
+<div id="m21" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-01.svg" class="modal-hero-img" alt="Персональный менеджер">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Персональный менеджер</div>
+        <div class="modal-badges"><span class="badge badge-gold">Аналитика</span><span class="badge badge-green">Поддержка</span></div>
+        <div class="modal-price-big">от 120 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Проектное ведение</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Выделенная роль</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">Сразу</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c21" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-01.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-05.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-08.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Менеджер ведёт коммуникацию с вашей командой, контролирует SLA, собирает обратную связь от операторов, предлагает изменения в скриптах и готовит понятные отчёты по динамике проекта.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">План запуска</span>
+        <span class="skill-chip">Контроль SLA</span>
+        <span class="skill-chip">Еженедельные встречи</span>
+        <span class="skill-chip">Улучшение скриптов</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M22: База знаний и скрипты -->
+<div id="m22" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-02.svg" class="modal-hero-img" alt="База знаний и скрипты">
+      <div class="modal-hero-meta">
+        <div class="modal-name">База знаний и скрипты</div>
+        <div class="modal-badges"><span class="badge badge-gold">Аналитика</span><span class="badge badge-gray">Скрипты</span></div>
+        <div class="modal-price-big">от 42 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Документы</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Подготовка</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">3–5 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c22" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-02.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-06.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-09.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Мы превращаем разрозненные инструкции в рабочий инструмент оператора: короткие сценарии, развилки, подсказки, правила эскалации и шаблоны ответов. Это ускоряет обучение и повышает стабильность сервиса.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">FAQ</span>
+        <span class="skill-chip">Сценарии</span>
+        <span class="skill-chip">Возражения</span>
+        <span class="skill-chip">Эскалации</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M23: IVR и голосовое меню -->
+<div id="m23" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-03.svg" class="modal-hero-img" alt="IVR и голосовое меню">
+      <div class="modal-hero-meta">
+        <div class="modal-name">IVR и голосовое меню</div>
+        <div class="modal-badges"><span class="badge badge-blue">Входящие</span><span class="badge badge-gray">Телефония</span></div>
+        <div class="modal-price-big">от 38 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Телефония</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Маршрутизация</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">3–5 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c23" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-03.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-07.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-10.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Помогаем продумать ветки IVR, тексты приветствий, правила маршрутизации и сценарии для нерабочего времени. Хорошее меню снижает лишние переводы и ускоряет обслуживание.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Структура меню</span>
+        <span class="skill-chip">Тексты приветствий</span>
+        <span class="skill-chip">Маршруты</span>
+        <span class="skill-chip">Нерабочее время</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M24: Запуск проекта за 5 дней -->
+<div id="m24" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-04.svg" class="modal-hero-img" alt="Запуск проекта за 5 дней">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Запуск проекта за 5 дней</div>
+        <div class="modal-badges"><span class="badge badge-blue">Входящие</span><span class="badge badge-green">Поддержка</span></div>
+        <div class="modal-price-big">от 52 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Любой канал</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Экспресс</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">5 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c24" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-04.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-08.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-01.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">За пять рабочих дней мы проводим брифинг, настраиваем процессы, обучаем операторов, делаем тестовые обращения и запускаем проект в боевой режим. Подходит для акций, релизов и срочных задач.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Брифинг</span>
+        <span class="skill-chip">Настройка</span>
+        <span class="skill-chip">Обучение</span>
+        <span class="skill-chip">Тест-звонки</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M25: Сезонное усиление -->
+<div id="m25" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-05.svg" class="modal-hero-img" alt="Сезонное усиление">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Сезонное усиление</div>
+        <div class="modal-badges"><span class="badge badge-blue">Входящие</span><span class="badge badge-red">Продажи</span></div>
+        <div class="modal-price-big">от 68 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Телефон + чат</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Временное усиление</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">5–7 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c25" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-05.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-09.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-02.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Мы быстро расширяем линию, чтобы клиенты не ждали ответа в самый важный для продаж момент. После пика возвращаем команду к обычной нагрузке без лишних постоянных затрат.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Дополнительные смены</span>
+        <span class="skill-chip">Обучение</span>
+        <span class="skill-chip">Пиковые отчёты</span>
+        <span class="skill-chip">Гибкий срок</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M26: Модерация обращений -->
+<div id="m26" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-06.svg" class="modal-hero-img" alt="Модерация обращений">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Модерация обращений</div>
+        <div class="modal-badges"><span class="badge badge-green">Поддержка</span><span class="badge badge-gray">Модерация</span></div>
+        <div class="modal-price-big">от 36 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Формы и чаты</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Модерация</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">3–5 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c26" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-06.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-10.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-03.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Операторы проверяют обращения по правилам, маркируют типы запросов, убирают дубли и передают только полезные заявки. Это помогает менеджерам не тратить время на мусорный поток.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Фильтр спама</span>
+        <span class="skill-chip">Категории</span>
+        <span class="skill-chip">Удаление дублей</span>
+        <span class="skill-chip">Передача заявок</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M27: Интеграция CRM и телефонии -->
+<div id="m27" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-07.svg" class="modal-hero-img" alt="Интеграция CRM и телефонии">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Интеграция CRM и телефонии</div>
+        <div class="modal-badges"><span class="badge badge-gold">Аналитика</span><span class="badge badge-gray">Интеграция</span></div>
+        <div class="modal-price-big">от 110 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">CRM + телефония</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Интеграция</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">7–14 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c27" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-07.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-01.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-04.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Подключаем каналы, согласуем поля, статусы и события, проверяем запись звонков и передачу лидов. После настройки руководитель видит путь обращения от первого контакта до результата.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Поля и статусы</span>
+        <span class="skill-chip">Записи звонков</span>
+        <span class="skill-chip">Передача лидов</span>
+        <span class="skill-chip">Проверка сценариев</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M28: Отчёты в реальном времени -->
+<div id="m28" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-08.svg" class="modal-hero-img" alt="Отчёты в реальном времени">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Отчёты в реальном времени</div>
+        <div class="modal-badges"><span class="badge badge-gold">Аналитика</span><span class="badge badge-gray">Дашборд</span></div>
+        <div class="modal-price-big">от 48 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Дашборд</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Отчётность</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">5–7 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c28" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-08.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-02.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-05.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Мы собираем показатели в понятный отчёт: нагрузка по каналам, скорость ответа, причины обращений, результаты продаж и оценки качества. Руководитель видит ситуацию без ручной сборки таблиц.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">SLA</span>
+        <span class="skill-chip">Причины обращений</span>
+        <span class="skill-chip">Конверсия</span>
+        <span class="skill-chip">Качество</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M29: VIP-поддержка клиентов -->
+<div id="m29" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-09.svg" class="modal-hero-img" alt="VIP-поддержка клиентов">
+      <div class="modal-hero-meta">
+        <div class="modal-name">VIP-поддержка клиентов</div>
+        <div class="modal-badges"><span class="badge badge-green">Поддержка</span><span class="badge badge-blue">Входящие</span></div>
+        <div class="modal-price-big">от 125 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Телефон + чат</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Приоритет</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">7 дней</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c29" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-09.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-03.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-06.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">VIP-клиенты получают быстрый ответ, аккуратный тон и отдельные правила эскалации. Мы фиксируем историю контактов, контролируем качество каждого диалога и регулярно разбираем спорные обращения.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Приоритетная очередь</span>
+        <span class="skill-chip">Персональные сценарии</span>
+        <span class="skill-chip">QA 100%</span>
+        <span class="skill-chip">История клиента</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- M30: Enterprise контакт-центр -->
+<div id="m30" class="modal">
+  <a href="#wrap" class="modal-bg"></a>
+  <div class="modal-box">
+    <a href="#wrap" class="modal-close">×</a>
+    <div class="modal-top">
+      <img src="assets/service-10.svg" class="modal-hero-img" alt="Enterprise контакт-центр">
+      <div class="modal-hero-meta">
+        <div class="modal-name">Enterprise контакт-центр</div>
+        <div class="modal-badges"><span class="badge badge-green">Поддержка</span><span class="badge badge-gold">Enterprise</span></div>
+        <div class="modal-price-big">от 180 000 <span>₽/мес</span></div>
+        <div class="mstats">
+          <div class="mstat"><span class="mstat-l">Каналы</span><span class="mstat-v">Все каналы</span></div>
+          <div class="mstat"><span class="mstat-l">Формат</span><span class="mstat-v">Выделенная команда</span></div>
+          <div class="mstat"><span class="mstat-l">Запуск</span><span class="mstat-v">14–21 день</span></div>
+          <div class="mstat"><span class="mstat-l">Рейтинг</span><span class="mstat-v">4.9 / 5</span></div>
+        </div>
+        <label for="c30" class="modal-buy-btn"><span class="modal-buy-add">+ В заявку</span><span class="modal-buy-in">✓ Выбрано</span></label>
+      </div>
+    </div>
+    <div class="modal-gallery">
+      <div class="gcard"><img src="assets/service-10.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-04.svg" alt=""></div>
+      <div class="gcard"><img src="assets/service-07.svg" alt=""></div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Об услуге</div>
+      <p class="modal-desc-text">Пакет собирается под вашу операционную модель. Мы проектируем процессы, запускаем выделенную команду, подключаем каналы, контролируем качество, ведём SLA и регулярно улучшаем сценарии на основе данных.</p>
+      <div class="modal-section-title">Что входит</div>
+      <div class="skill-list">
+        <span class="skill-chip">Выделенная команда</span>
+        <span class="skill-chip">SLA</span>
+        <span class="skill-chip">QA</span>
+        <span class="skill-chip">Управленческие отчёты</span>
+      </div>
+    </div>
+    <div class="reviews-wrap">
+      <div class="modal-divider"></div>
+      <div class="modal-section-title">Отзывы клиентов</div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">М</div><div class="review-meta"><div class="review-uname">Марина, e-commerce</div><div class="review-stars">★★★★★</div><div class="review-date">12 мая 2026</div></div></div>
+        <p class="review-text">Команда быстро вошла в продукт и сняла нагрузку с наших менеджеров. Отчёты понятные, записи звонков доступны сразу.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">А</div><div class="review-meta"><div class="review-uname">Андрей, SaaS</div><div class="review-stars">★★★★★</div><div class="review-date">28 апреля 2026</div></div></div>
+        <p class="review-text">Понравилось, что запуск прошёл по плану: бриф, скрипты, тестовые смены и уже потом боевой поток обращений.</p>
+      </div>
+      <div class="review-card">
+        <div class="review-head"><div class="avatar">Е</div><div class="review-meta"><div class="review-uname">Елена, сервисная сеть</div><div class="review-stars">★★★★☆</div><div class="review-date">4 марта 2026</div></div></div>
+        <p class="review-text">Качество разговоров заметно стабильнее, чем когда мы закрывали линию своими силами. Особенно полезен контроль QA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+</body>
+</html>
